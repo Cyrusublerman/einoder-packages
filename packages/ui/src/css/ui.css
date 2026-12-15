@@ -1,3 +1,5 @@
+@import url("./tool.css");
+
 .button {
     font-family: 'Atkinson Hyperlegible', 'Atkinson Hyperlegible Mono', monospace;
     font-size: calc(var(--f) * 0.75);
