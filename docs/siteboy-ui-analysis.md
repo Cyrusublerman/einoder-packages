@@ -1,0 +1,37 @@
+# SiteBoy UI analysis (Dec 2026)
+
+Sources: SiteBoy `main` ba3dc66 (Nov 7 2026), einoder-packages 0.1.0 (Nov 7 2026), live einoder.net, design docs in `blog/docs/guides/standards/`.
+
+## What SiteBoy has
+
+- **A strong written law**: F=14px grid, 4 role colours over the VGA palette, recursive partitioning, single-owner borders, glyph table, text treatment, state taxonomy, composite component contract (I1–I9, C1–C5).
+- **One tool builder**: `tools/core/tool-base.js` (2,332 lines) turns positional `TOOL_CONFIG` arrays into tabs → blocks → controls; 34 tools use it.
+- **~90 components** under `shared/components/` sharing `BaseComponent` (`shared/foundation.js`).
+
+## Measured gaps (`npm run audit:source -- siteboy/assets`)
+
+| Measure | SiteBoy assets | Extracted `ui/src/system` + `tool.css` |
+| --- | --- | --- |
+| Inline style writes | 1,866 (76 in ToolBase) | 1 (DomProbe's temporary probe) |
+| `window.*` globals (MathematicalFoundation, ResizeManager, debugLog, ComponentLibrary) | 895 | 0 |
+| Raw colours in CSS / palette vars in JS | 84 / 71 | 0 / 0 |
+| px literals off the F/2 grid | 373 of 555 | 0 |
+| `border-right` dividers (law: border-left) | 91 | 0 |
+| Prohibited glyphs / emoji outside log lines | 216 | 0 |
+| Design rules with an automated check | 1 regex (`tools/lint/design-rules.mjs`) | 7 measured rules, 2,318-viewport sweep |
+
+Counts include canvas drawing code, so they overstate UI breaches; the direction holds.
+
+## Coupling that blocked reuse
+
+- ToolBase needs `deps.ComponentLibrary`, `window.MathematicalFoundation`, `window.ResizeManager`, p5/canvas specifics.
+- `--F` (foundation.js) vs `--f` (CSS); `base.css` hardcodes derived px values.
+- Config shape is guessed: >1 top-level `[string, array]` items are read as tabs, so a multi-block config without tabs is misread (covered by an adapter test).
+- Self-breaches seen in ToolBase and live: tab text at F not F×0.75, `border-right` tab dividers, hover via `--vga-gray`, uppercase block titles, gaps between boxed number inputs.
+
+## What the extraction keeps and changes
+
+Keeps: the law, the tabs → blocks → controls model, getValue/setValue(v, trigger)/onUpdate.
+Changes: object schema (positional arrays via `SiteBoyConfigAdapter`), registry instead of a type table, CSS classes and `--f` vars instead of inline styles, state by `is-*` classes, geometry from a layout model the audit can measure.
+
+Not yet ported: canvas/animation controls (zoom, export, transport), equation/modulator/palette inputs, page header/subheader navigation.
