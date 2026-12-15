@@ -2,7 +2,7 @@
  * DesignAudit — measures boxes against the Design Law and returns findings.
  * Boxes come from the layout model or from a live page (see @einoder/ui DomProbe):
  *   { id, parent, role, x, y, w, h, borders: {top,right,bottom,left},
- *     flex?: {w,h}, fontSize?, colors?: string[], radius?, shadow?, gradient?, text? }
+ *     flex?: {w,h}, padding?: {top,right,bottom,left}, fontSize?, colors?: string[], radius?, shadow?, gradient?, text? }
  * Each rule is a class with an id, a law reference and check(context) → findings.
  */
 import { glyphs as defaultGlyphs } from './glyphs.js';
@@ -24,15 +24,19 @@ export class Rule {
   check(ctx) { return []; }
 }
 
-/** Fixed dimensions sit on the F/2 grid. Flex dimensions are exempt. */
+/**
+ * Fixed dimensions sit on the F/2 grid. Flex and viewport-derived dimensions are exempt.
+ * 1px lines are the only non-F value, so a size may be short of the grid by up to two lines.
+ */
 export class GridRule extends Rule {
-  constructor() { super('grid', 'Every fixed size is a multiple of F/2'); }
+  constructor(line = 1) { super('grid', 'Every fixed size is a multiple of F/2 (1px lines excepted)'); this.line = line; }
   check({ boxes, scale }) {
     const out = [];
     for (const b of boxes) {
       for (const dim of ['w', 'h']) {
         if (b.flex?.[dim]) continue;
-        if (!scale.onGrid(b[dim])) out.push(this.finding(b, `${dim} ${b[dim]}px is off the ${scale.half}px grid`, b[dim]));
+        const v = b[dim];
+        if (![0, 1, 2].some((k) => scale.onGrid(v + k * this.line))) out.push(this.finding(b, `${dim} ${v}px is off the ${scale.half}px grid`, v));
       }
     }
     return out;
@@ -58,9 +62,15 @@ export class TilingRule extends Rule {
     for (const [parentId, kids] of byParent) {
       const p = byId.get(parentId);
       if (!p || p.role === 'stack' || p.scroll) continue;
+      const pb = p.borders ?? { top: 0, right: 0, bottom: 0, left: 0 };
+      const pp = p.padding ?? { top: 0, right: 0, bottom: 0, left: 0 };
+      const c = {
+        x: p.x + pb.left + pp.left, y: p.y + pb.top + pp.top,
+        w: p.w - pb.left - pb.right - pp.left - pp.right, h: p.h - pb.top - pb.bottom - pp.top - pp.bottom,
+      };
       let area = 0;
       for (const k of kids) {
-        if (k.x < p.x - EPS || k.y < p.y - EPS || k.x + k.w > p.x + p.w + EPS || k.y + k.h > p.y + p.h + EPS) {
+        if (k.x < c.x - EPS || k.y < c.y - EPS || k.x + k.w > c.x + c.w + EPS || k.y + k.h > c.y + c.h + EPS) {
           out.push(this.finding(k, `sticks out of ${p.id}`));
         }
         area += k.w * k.h;
@@ -73,8 +83,9 @@ export class TilingRule extends Rule {
           if (ox > EPS && oy > EPS) out.push(this.finding(a, `overlaps ${b.id}`, ox * oy));
         }
       }
-      const gap = p.w * p.h - area;
-      if (gap > p.w + p.h) out.push(this.finding(p, `${Math.round(gap)}px² inside ${p.id} belongs to no child`, gap));
+      if (p.role === 'grid') continue; // galleries keep their gutters; only containment and overlap apply
+      const gap = c.w * c.h - area;
+      if (gap > c.w + c.h) out.push(this.finding(p, `${Math.round(gap)}px² inside ${p.id} belongs to no child`, gap));
     }
     return out;
   }
@@ -88,12 +99,12 @@ export class BorderOwnershipRule extends Rule {
     for (const b of boxes) {
       const p = byId.get(b.parent);
       if (!p) continue;
-      const pairs = [['top', 'y', 'y'], ['left', 'x', 'x']];
-      for (const [edge, pos] of pairs) {
-        if (b.borders[edge] && p.borders[edge] && near(b[pos], p[pos])) out.push(this.finding(b, `${edge} edge doubles ${p.id}'s border`));
-      }
-      if (b.borders.bottom && p.borders.bottom && near(b.y + b.h, p.y + p.h)) out.push(this.finding(b, `bottom edge doubles ${p.id}'s border`));
-      if (b.borders.right && p.borders.right && near(b.x + b.w, p.x + p.w)) out.push(this.finding(b, `right edge doubles ${p.id}'s border`));
+      // A child line drawn flush against the parent's own line makes a 2px join.
+      const pb = p.borders;
+      if (b.borders.top && pb.top && near(b.y, p.y + pb.top)) out.push(this.finding(b, `top edge doubles ${p.id}'s border`));
+      if (b.borders.left && pb.left && near(b.x, p.x + pb.left)) out.push(this.finding(b, `left edge doubles ${p.id}'s border`));
+      if (b.borders.bottom && pb.bottom && near(b.y + b.h, p.y + p.h - pb.bottom)) out.push(this.finding(b, `bottom edge doubles ${p.id}'s border`));
+      if (b.borders.right && pb.right && near(b.x + b.w, p.x + p.w - pb.right)) out.push(this.finding(b, `right edge doubles ${p.id}'s border`));
     }
     for (const kids of byParent.values()) {
       for (const a of kids) {

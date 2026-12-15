@@ -34,4 +34,18 @@ Counts include canvas drawing code, so they overstate UI breaches; the direction
 Keeps: the law, the tabs → blocks → controls model, getValue/setValue(v, trigger)/onUpdate.
 Changes: object schema (positional arrays via `SiteBoyConfigAdapter`), registry instead of a type table, CSS classes and `--f` vars instead of inline styles, state by `is-*` classes, geometry from a layout model the audit can measure.
 
-Not yet ported: canvas/animation controls (zoom, export, transport), equation/modulator/palette inputs, page header/subheader navigation.
+## Variants and parity (measured)
+
+| Variant | SiteBoy source | Model | Check |
+| --- | --- | --- | --- |
+| Page frame, all chromes | `core/config.js`, `shared/layout.js` | `PageFrame` | equal to the pixel with config.js run as an oracle at 4 viewports; 8,113 frames audited clean |
+| Tool base | `tools/core/tool-base.js` | `ToolFrame` + `ToolShell` | sidebar half-width as live, 'S' margin and fixed sidebar as parameters |
+| Home tree | `sections/home_section.js`, `tree-toc-core.js` | `TreeLayout` | columns and rows equal SiteBoy's own TreeTOC, open and folded |
+| Gallery grid | `masonry-gallery.js` ImageGrid | `GridLayout` | card formula and orphan row; swept 320–2560px clean |
+| Masonry | `masonry-gallery.js` MasonryGallery | `MasonryLayout` | breakpoint columns; CSS-columns order made exact (optimal balance) |
+
+Aesthetics: SiteBoy mixes 0.1–0.3s transitions and .5–.95 opacities; `Aesthetic` fixes one value each, so a look is
+its parameter set and its fingerprint (SiteBoy default `0f5b99ee`). Default margin is 1px, as the live config.js uses.
+
+Module coverage: `docs/siteboy-module-map.md` — 560 modules, 181 UI; 62 covered (34%), 119 gaps listed by name
+(lightbox, artwork page, image strip, prose blocks, charts, canvas/animation and specialist inputs, admin editors).

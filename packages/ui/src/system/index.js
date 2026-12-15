@@ -10,3 +10,5 @@ export { Toolbar } from './Toolbar.js';
 export { ToolShell } from './ToolShell.js';
 export { DomProbe } from './DomProbe.js';
 export { DataTable } from './DataTable.js';
+export { LayoutView, TreeView, GalleryView, PageShell } from './LayoutView.js';
+export { ThemeStyle } from './ThemeStyle.js';

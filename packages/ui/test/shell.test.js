@@ -137,3 +137,23 @@ test('destroy detaches the shell', () => {
   assert.equal(host.children.length, 0);
   assert.equal(shell.isDestroyed, true);
 });
+
+test('frame model drives margin, sidebar width and canvas height for any aesthetic', async () => {
+  const { Aesthetic } = await import('@einoder/system');
+  const { shell, root } = mountShell();
+  shell.applyOrientation({ w: 1280, h: 800 });
+  assert.equal(root.style.getPropertyValue('--tool-margin'), '1px');
+  assert.equal(root.style.getPropertyValue('--sidebar-w'), '638px');
+  assert.ok(root.classList.contains('tool--landscape'));
+
+  const wide = new ToolShell(DEF, { aesthetic: Aesthetic.siteboy().with({ f: 16, sidebar: 20, margin: { mode: 'S' } }) })
+    .mount(document.createElement('div'));
+  wide.applyOrientation({ w: 1280, h: 800 });
+  assert.equal(wide.element.style.getPropertyValue('--tool-margin'), '64px');
+  assert.equal(wide.element.style.getPropertyValue('--sidebar-w'), '320px');
+  assert.equal(wide.element.style.getPropertyValue('--f'), '16px');
+
+  shell.applyOrientation({ w: 390, h: 844 });
+  assert.ok(root.classList.contains('tool--portrait'));
+  assert.equal(Number.parseInt(root.style.getPropertyValue('--pcs-h'), 10) % 28, 0);
+});

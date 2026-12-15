@@ -5,7 +5,8 @@
   "exports": {
     ".": "./src/index.js",
     "./css": "./src/css/ui.css",
-    "./css/tool": "./src/css/tool.css"
+    "./css/tool": "./src/css/tool.css",
+    "./css/layout": "./src/css/layout.css"
   },
   "peerDependencies": {
     "@einoder/tokens": "0.1.0",

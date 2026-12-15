@@ -8,7 +8,7 @@
  *   draw(shell.getSurface(), shell.getValues());
  */
 import { BaseComponent } from '../foundation.js';
-import { CONTROL_TYPES, ToolFrame, ToolSchema, defaultScale, labels } from '@einoder/system';
+import { Aesthetic, CONTROL_TYPES, ToolFrame, ToolSchema, labels } from '@einoder/system';
 import { ControlRegistry } from './ControlRegistry.js';
 import { Block } from './Block.js';
 import { TabBar } from './TabBar.js';
@@ -17,12 +17,13 @@ import { DomProbe } from './DomProbe.js';
 
 export class ToolShell extends BaseComponent {
   constructor(definition, {
-    scale = defaultScale,
+    aesthetic = Aesthetic.siteboy(),
     registry = ControlRegistry.withDefaults(),
     onInit = null, onUpdate = null, onAction = null, onSelectBlock = null,
   } = {}) {
     super({ componentType: 'tool-shell' });
-    this.scale = scale;
+    this.aesthetic = aesthetic;
+    this.scale = aesthetic.scale;
     this.registry = registry;
     this.schema = definition instanceof ToolSchema
       ? definition
@@ -33,7 +34,7 @@ export class ToolShell extends BaseComponent {
     this.panels = new Map();
     this.blocks = [];
     const { toolbar } = this.schema.def;
-    this.frame = new ToolFrame(scale, {
+    this.frame = new ToolFrame(aesthetic, {
       tabs: this.schema.def.tabs.length,
       toolbar: Boolean(toolbar.actions.length || toolbar.status),
     });
@@ -131,9 +132,11 @@ export class ToolShell extends BaseComponent {
     this.element.classList.toggle('tool--portrait', portrait);
     this.element.classList.toggle('tool--landscape', !portrait);
     // The layout model, not CSS guesswork, decides the margin and the portrait canvas height.
-    const pcs = this.frame.compute(viewport).find((b) => b.id === 'pcs');
-    this.setCssVar(this.element, '--tool-margin', `${this.frame.margin(viewport)}px`);
-    this.setCssVar(this.element, '--pcs-h', `${pcs.h}px`);
+    const boxes = this.frame.compute(viewport);
+    const box = (id) => boxes.find((b) => b.id === id);
+    this.setCssVar(this.element, '--tool-margin', `${this.aesthetic.marginPx()}px`);
+    this.setCssVar(this.element, '--pcs-h', `${box('pcs').h}px`);
+    this.setCssVar(this.element, '--sidebar-w', `${box('sidebar').w}px`);
   }
 
   viewport() {
@@ -157,7 +160,7 @@ export class ToolShell extends BaseComponent {
   setStatus(label, value) { this.toolbar?.setStatus(label, value); }
 
   /** Measure the rendered page against the Design Law (needs a real browser layout). */
-  audit(options) { return new DomProbe(this.element, { scale: this.scale, ...options }).run(); }
+  audit(options) { return new DomProbe(this.element, { aesthetic: this.aesthetic, ...options }).run(); }
 
   destroy() {
     this.observer?.disconnect();

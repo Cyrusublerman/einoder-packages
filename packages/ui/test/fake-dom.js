@@ -71,6 +71,7 @@ export class FakeElement {
 export function installFakeDom() {
   const doc = {
     createElement: (tag) => new FakeElement(tag, doc),
+    createElementNS: (ns, tag) => Object.assign(new FakeElement(tag, doc), { namespaceURI: ns }),
   };
   doc.documentElement = new FakeElement('html', doc);
   globalThis.document = doc;

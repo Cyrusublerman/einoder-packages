@@ -15,5 +15,6 @@ export {
   ControlBase, NumberControl, SliderControl, TextControl, ToggleControl, ChoiceControl,
   SelectControl, ColorControl, ButtonControl, ReadoutControl, ControlRegistry,
   Block, TabBar, Toolbar, ToolShell, DomProbe, DataTable,
+  LayoutView, TreeView, GalleryView, PageShell, ThemeStyle,
 } from './system/index.js';
 export * as System from './system/index.js';

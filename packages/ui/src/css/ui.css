@@ -1,4 +1,5 @@
 @import url("./tool.css");
+@import url("./layout.css");
 
 .button {
     font-family: 'Atkinson Hyperlegible', 'Atkinson Hyperlegible Mono', monospace;

@@ -4,8 +4,11 @@ export { LabelFormatter, labels } from './labels.js';
 export { STATES, StateModel } from './states.js';
 export { CONTROL_TYPES, BLOCK_MODES, ToolSchema, SchemaError } from './schema.js';
 export { SiteBoyConfigAdapter } from './siteboy-adapter.js';
-export { Partition, ToolFrame } from './layout.js';
+export { Partition, PageFrame, ToolFrame } from './layout.js';
 export {
   Rule, GridRule, RowHeightRule, TilingRule, BorderOwnershipRule, FontRule,
   ColourAndShapeRule, GlyphRule, DEFAULT_RULES, DesignAudit,
 } from './audit.js';
+export { Aesthetic, VGA_PALETTE } from './aesthetic.js';
+export { TreeLayout, GridLayout, MasonryLayout } from './variants.js';
+export { SITEBOY_MODULES, mapModule } from './siteboy-map.js';

@@ -1,45 +1,71 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Scale, ToolFrame, Partition, DesignAudit } from '../src/index.js';
+import { Aesthetic, ToolFrame, PageFrame, Partition, DesignAudit, Scale } from '../src/index.js';
 
-const scale = new Scale(14);
-const audit = new DesignAudit(scale);
+const aesthetic = Aesthetic.siteboy();
+const audit = new DesignAudit(aesthetic.scale);
+const box = (boxes, id) => boxes.find((b) => b.id === id);
 
-test('tool frame passes the audit at every viewport from 320×480 to 2560×1440', () => {
+// Oracle: SiteBoy core/config.js LayoutCalculator.computeLayout(w, h), run on main ba3dc66.
+// [w, h, frameW, frameH, headerTitle, toggle, headerNav, subTitle, prev, next]
+const SITEBOY_LAYOUT = [
+  [1280, 800, 1278, 798, 638, 28, 610, 638, 319, 319],
+  [1920, 1080, 1918, 1078, 958, 28, 930, 958, 479, 479],
+  [390, 844, 388, 840, 193, 28, 165, 193, 96, 97],
+  [1001, 700, 999, 686, 498, 28, 471, 498, 249, 250],
+];
+
+test('PageFrame reproduces SiteBoy config.js to the pixel', () => {
+  const frame = new PageFrame(aesthetic, { chrome: 'page' });
+  for (const [w, h, fw, fh, title, toggle, nav, sTitle, prev, next] of SITEBOY_LAYOUT) {
+    const b = frame.compute({ w, h });
+    assert.deepEqual(
+      [box(b, 'frame').w, box(b, 'frame').h, box(b, 'header-title').w, box(b, 'header-toggle').w, box(b, 'header-nav').w,
+        box(b, 'subheader-title').w, box(b, 'subheader-prev').w, box(b, 'subheader-next').w],
+      [fw, fh, title, toggle, nav, sTitle, prev, next],
+      `${w}×${h}`,
+    );
+  }
+});
+
+test('every page and tool variant passes the audit from 320×480 to 2560×1440', () => {
+  const variants = [
+    ...Object.keys(PageFrame.CHROME).map((chrome) => new PageFrame(aesthetic, { chrome })),
+    new ToolFrame(aesthetic, { tabs: 1 }),
+    new ToolFrame(aesthetic, { tabs: 3 }),
+    new ToolFrame(aesthetic.with({ sidebar: 30, margin: { mode: 'S' } }), { tabs: 2 }),
+  ];
   let frames = 0;
-  for (const tabs of [1, 3]) {
-    const frame = new ToolFrame(scale, { tabs });
+  for (const v of variants) {
     for (let w = 320; w <= 2560; w += 37) {
       for (let h = 480; h <= 1440; h += 53) {
-        const report = audit.run(frame.compute({ w, h }));
-        assert.equal(report.findings.length, 0, `${w}×${h} tabs=${tabs}: ${JSON.stringify(report.findings[0])}`);
+        const report = audit.run(v.compute({ w, h }));
+        assert.equal(report.findings.length, 0, `${v.constructor.name}/${v.chrome} ${w}×${h}: ${JSON.stringify(report.findings[0])}`);
         frames++;
       }
     }
   }
-  assert.ok(frames > 2000);
+  assert.ok(frames > 8000, String(frames));
 });
 
-test('frame orientation follows the 800px breakpoint', () => {
-  const frame = new ToolFrame(scale);
+test('tool frame: half-width sidebar like the live site, stacked below the breakpoint', () => {
+  const frame = new ToolFrame(aesthetic);
   const land = frame.compute({ w: 1280, h: 800 });
-  const sidebar = land.find((b) => b.id === 'sidebar');
-  assert.equal(sidebar.w, 420);
+  assert.equal(box(land, 'sidebar').w, 638);
+  assert.equal(new ToolFrame(aesthetic.with({ sidebar: 30 })).compute({ w: 1280, h: 800 }).find((b) => b.id === 'sidebar').w, 420);
   assert.equal(frame.orientation({ w: 799, h: 600 }), 'portrait');
   const port = frame.compute({ w: 390, h: 844 });
-  const pcs = port.find((b) => b.id === 'pcs');
-  const sb = port.find((b) => b.id === 'sidebar');
-  assert.ok(pcs.y < sb.y, 'canvas sits over the sidebar in portrait');
+  assert.ok(box(port, 'pcs').y < box(port, 'sidebar').y, 'canvas sits over the sidebar in portrait');
 });
 
 test('the audit catches each kind of break', () => {
+  const scale = new Scale(14);
   const broken = Partition.column('root', [
     Partition.leaf('header', 27, 'control'),                 // off grid, wrong row height
     Partition.row('main', [Partition.leaf('a', 100), Partition.leaf('b')]),
   ]).layout({ x: 0, y: 0, w: 700, h: 700 }, { flex: { w: true, h: true } });
-  const b = broken.find((x) => x.id === 'b');
-  b.borders.left = 1;
-  broken.find((x) => x.id === 'a').borders.right = 1;        // 2px join between a and b
+  const b = box(broken, 'b');
+  box(broken, 'a').borders.right = 1;                         // 2px join between a and b
   b.fontSize = 13;                                            // off-scale text
   b.colors = ['rgb(255, 0, 255)'];
   b.radius = 4;

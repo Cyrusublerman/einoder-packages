@@ -4,16 +4,17 @@
  * Works on any DOM, not only ToolShell: mark partitions with data-part, flexible
  * dimensions with data-flex="w" | "h" | "wh".
  */
-import { DesignAudit, defaultScale } from '@einoder/system';
+import { Aesthetic, DesignAudit } from '@einoder/system';
 
 const ROLE = { control: 'control', title: 'title', panel: 'stack', block: 'stack' };
 const SIDES = ['top', 'right', 'bottom', 'left'];
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
 export class DomProbe {
-  constructor(root, { scale = defaultScale, view = globalThis, roleVars = ['--c-bg', '--c-text', '--c-border', '--c-accent'] } = {}) {
+  constructor(root, { aesthetic = Aesthetic.siteboy(), view = globalThis, roleVars = ['--c-bg', '--c-text', '--c-border', '--c-accent'] } = {}) {
     this.root = root;
-    this.scale = scale;
+    this.aesthetic = aesthetic;
+    this.scale = aesthetic.scale;
     this.view = view;
     this.roleVars = roleVars;
   }
