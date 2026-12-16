@@ -2,7 +2,7 @@
 @import url("./layout.css");
 
 .button {
-    font-family: 'Atkinson Hyperlegible', 'Atkinson Hyperlegible Mono', monospace;
+    font-family: var(--font-family, monospace);
     font-size: calc(var(--f) * 0.75);
     line-height: calc(var(--f) * 2);
     height: var(--button-h, calc(var(--f) * 2));
@@ -115,7 +115,7 @@
     box-sizing: border-box;
     display: flex;
     z-index: 200;
-    font-family: 'Atkinson Hyperlegible', 'Atkinson Hyperlegible Mono', monospace;
+    font-family: var(--font-family, monospace);
     font-size: var(--f);
 }
 

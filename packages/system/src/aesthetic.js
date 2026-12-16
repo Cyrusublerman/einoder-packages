@@ -22,7 +22,12 @@ const SITEBOY = Object.freeze({
   roles: { bg: 'black', text: 'silver', border: 'gray', accent: 'white' },
   inverted: { bg: 'white', text: 'black', border: 'gray', accent: 'black' },
   // Monospace everywhere (Ali, 16 Dec): a fixed cell lets the system count characters per region.
-  font: { family: "'Atkinson Hyperlegible Mono', monospace", mono: "'Atkinson Hyperlegible Mono', monospace", charWidth: 0.6, lineHeight: 1.5 },
+  font: {
+    family: "'Fira Mono', monospace", mono: "'Fira Mono', monospace",
+    // Fira Mono advance = 600/1000 em, box-drawing glyphs span exactly 1.5 em (measured 16 Dec with fontTools).
+    charWidth: 0.6, lineHeight: 1.5,
+    source: 'https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;700&display=swap',
+  },
   line: 1,
   margin: { mode: 'B', B: 1 / 14, S: 4 },      // in F; B is SiteBoy's 1px frame gap
   breakpoints: { tablet: 768, desktop: 1200, wide: 1800, tool: 800 },

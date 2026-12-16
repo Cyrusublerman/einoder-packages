@@ -48,6 +48,7 @@ Aesthetics: SiteBoy mixes 0.1–0.3s transitions and .5–.95 opacities; `Aesthe
 its parameter set and its fingerprint. Default margin is 1px, as the live config.js uses.
 
 Decided 16 Dec (Ali): monospace is the default face, and nothing is rounded (`snap: 'none'`); `snap: 'siteboy'` reproduces config.js for parity checks.
+Decided 16 Dec (Ali): Fira Mono replaces Atkinson Hyperlegible Mono. Measured: advance 3/5 em (Atkinson 79/125), box-drawing and block glyphs fill exactly 1.5 em, 16 KB latin woff2. Only Fira Mono 400 and 700 are loaded.
 
 Open decisions (see the SiteBoy design ideology doc): division with fixed, fraction and one fill term; motion only where an element keeps its identity; one margin source.
 

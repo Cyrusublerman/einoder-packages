@@ -86,7 +86,7 @@ test('default aesthetic never rounds: frame and splits are exact shares (Ali, 16
   const s = free.splits({ w: 1001, h: 700 });
   assert.equal(s.title, (1001 - 2 - 2) / 2);
   assert.equal(free.rect({ w: 1001, h: 700 }).h, 698);
-  assert.equal(Aesthetic.siteboy().params.font.family.startsWith("'Atkinson Hyperlegible Mono'"), true);
+  assert.equal(Aesthetic.siteboy().params.font.family.startsWith("'Fira Mono'"), true);
 });
 
 test('unrounded frames pass the audit across the sweep', () => {
