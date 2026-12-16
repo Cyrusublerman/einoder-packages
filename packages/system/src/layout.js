@@ -81,20 +81,23 @@ export class PageFrame {
 
   get f() { return this.aesthetic.params.f; }
   get line() { return this.aesthetic.params.line; }
+  get snapped() { return this.aesthetic.params.snap === 'siteboy'; }
 
   rect(viewport) {
     const m = this.aesthetic.marginPx();
-    const h = Math.floor((viewport.h - 2 * m) / this.f) * this.f;
+    const free = viewport.h - 2 * m;
+    const h = this.snapped ? Math.floor(free / this.f) * this.f : free;
     return { x: m, y: m, w: viewport.w - 2 * m, h };
   }
 
   /** The SiteBoy split widths, exactly as config.js computes them. */
   splits(viewport) {
     const avail = this.rect(viewport).w - 2 * this.line;
-    const title = Math.floor(avail / 2);
+    const cut = (v) => (this.snapped ? Math.floor(v) : v);
+    const title = cut(avail / 2);
     const toggle = 2 * this.f;
     const subNav = avail - title;
-    const prev = Math.floor(subNav / 2);
+    const prev = cut(subNav / 2);
     return { title, toggle, nav: avail - title - toggle, prev, next: subNav - prev };
   }
 
@@ -126,7 +129,7 @@ export class PageFrame {
   }
 
   compute(viewport) {
-    return this.tree(viewport).layout(this.rect(viewport), { flex: { w: true, h: false }, line: this.line });
+    return this.tree(viewport).layout(this.rect(viewport), { flex: { w: true, h: !this.snapped }, line: this.line });
   }
 }
 
@@ -159,7 +162,8 @@ export class ToolFrame extends PageFrame {
     ];
     if (this.orientation(viewport) === 'portrait') {
       const contentH = this.rect(viewport).h - 4 * this.f;
-      const pcsH = Math.floor(Math.min(viewport.w, contentH * 0.6) / row) * row;
+      const share = Math.min(viewport.w, contentH * 0.6);
+      const pcsH = this.snapped ? Math.floor(share / row) * row : share;
       return [Partition.column('pcs', pcsParts, { size: pcsH, derived: true }), Partition.column('sidebar', sidebarParts)];
     }
     const sidebarW = this.aesthetic.sidebarPx(this.rect(viewport).w);

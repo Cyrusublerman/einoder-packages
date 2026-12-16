@@ -155,5 +155,9 @@ test('frame model drives margin, sidebar width and canvas height for any aesthet
 
   shell.applyOrientation({ w: 390, h: 844 });
   assert.ok(root.classList.contains('tool--portrait'));
-  assert.equal(Number.parseInt(root.style.getPropertyValue('--pcs-h'), 10) % 28, 0);
+  const pcs = shell.frame.compute({ w: 390, h: 844 }).find((x) => x.id === 'pcs');
+  assert.equal(root.style.getPropertyValue('--pcs-h'), `${pcs.h}px`);
+  const snapped = new ToolShell(DEF, { aesthetic: Aesthetic.siteboy().with({ snap: 'siteboy' }) }).mount(document.createElement('div'));
+  snapped.applyOrientation({ w: 390, h: 844 });
+  assert.equal(Number.parseInt(snapped.element.style.getPropertyValue('--pcs-h'), 10) % 28, 0);
 });

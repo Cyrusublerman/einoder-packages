@@ -45,7 +45,11 @@ Changes: object schema (positional arrays via `SiteBoyConfigAdapter`), registry 
 | Masonry | `masonry-gallery.js` MasonryGallery | `MasonryLayout` | breakpoint columns; CSS-columns order made exact (optimal balance) |
 
 Aesthetics: SiteBoy mixes 0.1–0.3s transitions and .5–.95 opacities; `Aesthetic` fixes one value each, so a look is
-its parameter set and its fingerprint (SiteBoy default `0f5b99ee`). Default margin is 1px, as the live config.js uses.
+its parameter set and its fingerprint. Default margin is 1px, as the live config.js uses.
+
+Decided 16 Dec (Ali): monospace is the default face, and nothing is rounded (`snap: 'none'`); `snap: 'siteboy'` reproduces config.js for parity checks.
+
+Open decisions (see the SiteBoy design ideology doc): division with fixed, fraction and one fill term; motion only where an element keeps its identity; one margin source.
 
 Module coverage: `docs/siteboy-module-map.md` — 560 modules, 181 UI; 62 covered (34%), 119 gaps listed by name
 (lightbox, artwork page, image strip, prose blocks, charts, canvas/animation and specialist inputs, admin editors).

@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Aesthetic, ToolFrame, PageFrame, Partition, DesignAudit, Scale } from '../src/index.js';
 
-const aesthetic = Aesthetic.siteboy();
+// Parity with config.js needs its rounding; the default ('none') never rounds.
+const aesthetic = Aesthetic.siteboy().with({ snap: 'siteboy' });
 const audit = new DesignAudit(aesthetic.scale);
 const box = (boxes, id) => boxes.find((b) => b.id === id);
 
@@ -78,4 +79,27 @@ test('the audit catches each kind of break', () => {
     assert.ok(rules.has(r), `expected a ${r} finding`);
   }
   assert.equal(report.passed, false);
+});
+
+test('default aesthetic never rounds: frame and splits are exact shares (Ali, 16 Dec)', () => {
+  const free = new PageFrame(Aesthetic.siteboy());
+  const s = free.splits({ w: 1001, h: 700 });
+  assert.equal(s.title, (1001 - 2 - 2) / 2);
+  assert.equal(free.rect({ w: 1001, h: 700 }).h, 698);
+  assert.equal(Aesthetic.siteboy().params.font.family.startsWith("'Atkinson Hyperlegible Mono'"), true);
+});
+
+test('unrounded frames pass the audit across the sweep', () => {
+  const a = Aesthetic.siteboy();
+  const audit = new DesignAudit(a.scale);
+  let frames = 0;
+  for (let w = 320; w <= 2560; w += 37) {
+    for (let h = 480; h <= 1440; h += 53) {
+      for (const frame of [new PageFrame(a), new PageFrame(a, { chrome: 'home' }), new ToolFrame(a, { tabs: 3 }), new ToolFrame(a.with({ sidebar: 30, margin: { mode: 'S' } }))]) {
+        assert.deepEqual(audit.run(frame.compute({ w, h })).findings, [], `${w}×${h}`);
+        frames += 1;
+      }
+    }
+  }
+  assert.ok(frames > 4600);
 });

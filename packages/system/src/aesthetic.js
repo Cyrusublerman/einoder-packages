@@ -21,13 +21,17 @@ const SITEBOY = Object.freeze({
   palette: VGA_PALETTE,
   roles: { bg: 'black', text: 'silver', border: 'gray', accent: 'white' },
   inverted: { bg: 'white', text: 'black', border: 'gray', accent: 'black' },
-  font: { family: "'Atkinson Hyperlegible', 'Atkinson Hyperlegible Mono', monospace", mono: "'Atkinson Hyperlegible Mono', monospace", charWidth: 0.6, lineHeight: 1.5 },
+  // Monospace everywhere (Ali, 16 Dec): a fixed cell lets the system count characters per region.
+  font: { family: "'Atkinson Hyperlegible Mono', monospace", mono: "'Atkinson Hyperlegible Mono', monospace", charWidth: 0.6, lineHeight: 1.5 },
   line: 1,
   margin: { mode: 'B', B: 1 / 14, S: 4 },      // in F; B is SiteBoy's 1px frame gap
   breakpoints: { tablet: 768, desktop: 1200, wide: 1800, tool: 800 },
   motion: { ms: 0, easing: 'linear' },          // SiteBoy mixes 0.1–0.3s; 0 makes every state change exact
   opacity: { disabled: 0.5, hover: 0.85 },
-  sidebar: 'half',                              // 'half' = subheader title width (live site), or a number of F
+  sidebar: 'half',
+  // 'none': every size is F × ratio or a share of its parent, never rounded (Ali, 16 Dec).
+  // 'siteboy': reproduce core/config.js, which floors the frame height to F and splits to whole px.
+  snap: 'none',                              // 'half' = subheader title width (live site), or a number of F
 });
 
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -93,6 +97,7 @@ export class Aesthetic {
       }
     }
     if (!['B', 'S'].includes(p.margin.mode)) out.push('margin.mode must be B or S');
+    if (!['none', 'siteboy'].includes(p.snap)) out.push('snap must be none or siteboy');
     return out;
   }
 
@@ -105,7 +110,9 @@ export class Aesthetic {
   /** Sidebar width for a frame width. */
   sidebarPx(frameWidth) {
     const s = this.params.sidebar;
-    return s === 'half' ? Math.floor((frameWidth - 2 * this.params.line) / 2) : s * this.params.f;
+    if (s !== 'half') return s * this.params.f;
+    const half = (frameWidth - 2 * this.params.line) / 2;
+    return this.params.snap === 'siteboy' ? Math.floor(half) : half;
   }
 
   /** Flat CSS custom properties: the only place colour, size, type and motion are written. */
