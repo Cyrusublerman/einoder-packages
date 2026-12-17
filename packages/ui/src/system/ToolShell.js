@@ -137,6 +137,16 @@ export class ToolShell extends BaseComponent {
     this.setCssVar(this.element, '--tool-margin', `${this.aesthetic.marginPx()}px`);
     this.setCssVar(this.element, '--pcs-h', `${box('pcs').h}px`);
     this.setCssVar(this.element, '--sidebar-w', `${box('sidebar').w}px`);
+    const { grid } = boxes[0];
+    if (grid.mode === 'cells') {
+      // F is derived per viewport so the frame is whole cells; every CSS size follows --f.
+      this.setCssVar(this.element, '--f', `${grid.f}px`);
+      this.setCssVar(this.element, '--c', `${grid.c}px`);
+      this.setCssVar(this.element, '--l', `${grid.l}px`);
+      this.setCssVar(this.element, '--tool-margin-top', `${boxes[0].y}px`);
+      this.setCssVar(this.element, '--tool-w', `${boxes[0].w}px`);
+      this.setCssVar(this.element, '--tool-h', `${boxes[0].h}px`);
+    }
   }
 
   viewport() {

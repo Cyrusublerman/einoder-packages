@@ -54,3 +54,19 @@ Open decisions (see the SiteBoy design ideology doc): division with fixed, fract
 
 Module coverage: `docs/siteboy-module-map.md` — 560 modules, 181 UI; 62 covered (34%), 119 gaps listed by name
 (lightbox, artwork page, image strip, prose blocks, charts, canvas/animation and specialist inputs, admin editors).
+
+## Judgement calls, 17 Dec (Ali: "do your best judgement until all works"). Each is one parameter or one table row, so any can be reversed.
+- Lines sit on the cut (`grid.mode: 'cells'`). Boxes are measured line to line, so 5 headers are each exactly 1/5; content = box minus one line. `grid.mode: 'px'` and `snap: 'siteboy'` keep the old geometry.
+- F is derived: columns = nearest multiple of 12 to width / (0.6·F); F = width / (0.6·columns). 12 splits into 2, 3, 4, 6 and 12 whole parts.
+- Rows are one line (1.5F), not SiteBoy's 2F, matching the rulebook's l and Fira Mono's box glyphs.
+- Leftover height (under one line) is split equally above and below the frame.
+- The theme toggle is `[ ☼ ]`, 5 cells: a button's width is its text.
+- Control text is F on the cell grid (rulebook: nothing below F); 0.75F only in px mode.
+- Chosen is a mark, never inversion: `[x] [ ] [-]` for any number, `(*) ( )` for one of a set. Inverse is kept for focus, the current page and the current tab.
+- Hover adds no style anywhere.
+- `▸ ▾` mean closed/open for sections, blocks, menus and drop-downs (replaces + − and the lone ▾). `↑ ↓` sort (▲ ▼ now prohibited).
+- `…` only asks for more first; `~` ends cut-off text (CSS falls back to clip where `text-overflow: '~'` is unsupported). Three dots are flagged by the audit.
+- Bold is "look here" only, so block titles and table heads are no longer bold.
+- Loading reads `[BUSY]` with an optional count.
+- Weight ceilings (gzip JS + CSS + both font weights): page 64 KB (61.7 KB now), tool 72 KB (66.4 KB now). The two font weights are 32 KB of that.
+- Steps: every destination within 2 presses from arrival; `Steps.over(tree)` lists the ones past it.

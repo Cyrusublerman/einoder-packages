@@ -3,7 +3,7 @@
  * an UPPERCASE label cell (flex) and a field cell, separated by one border-left.
  */
 import { ControlBase } from './ControlBase.js';
-import { glyphs, labels } from '@einoder/system';
+import { glyphs, labels, lexicon } from '@einoder/system';
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 const decimals = (step) => (String(step).split('.')[1] ?? '').length;
@@ -18,9 +18,9 @@ export class NumberControl extends ControlBase {
   }
 
   buildField(row) {
-    const minus = this.createElement('button', 'control__step', '−');
+    const minus = this.createElement('button', 'control__step', lexicon.button(glyphs.get('decrement')));
     const input = this.createElement('input', 'control__field');
-    const plus = this.createElement('button', 'control__step', '+');
+    const plus = this.createElement('button', 'control__step', lexicon.button(glyphs.get('increment')));
     input.type = 'text';
     input.inputMode = 'decimal';
     minus.addEventListener('click', () => this.emitChange(this.value - (this.spec.step ?? 1)));
@@ -95,7 +95,7 @@ export class ToggleControl extends ControlBase {
   }
 
   writeField(v) {
-    this.glyph.textContent = glyphs.get(v ? 'checked' : 'unchecked');
+    this.glyph.textContent = lexicon.mark(Boolean(v));
     this.element?.setAttribute('aria-checked', String(v));
     this.setState(this.element, 'selected', v);
   }
@@ -104,14 +104,15 @@ export class ToggleControl extends ControlBase {
 const optionValue = (o) => (typeof o === 'object' ? o.value : o);
 const optionLabel = (o) => (typeof o === 'object' ? o.label ?? String(o.value) : String(o));
 
-/** Choice: equal cells in one row, the selected cell inverted (SiteBoy ToggleGroup, exclusive). */
+/** Choice: equal cells in one row, exclusive; the chosen cell is marked (*), the others ( ). */
 export class ChoiceControl extends ControlBase {
   buildField(row) {
     const group = this.createElement('div', 'control__cells');
     group.dataset.flex = 'w';
     this.cells = (this.spec.options ?? []).map((o) => {
-      const cell = this.createElement('button', 'control__cell', labels.control(optionLabel(o)));
+      const cell = this.createElement('button', 'control__cell');
       cell.dataset.value = String(optionValue(o));
+      cell.dataset.label = labels.control(optionLabel(o));
       cell.addEventListener('click', () => this.emitChange(optionValue(o)));
       group.appendChild(cell);
       return cell;
@@ -120,12 +121,17 @@ export class ChoiceControl extends ControlBase {
   }
 
   writeField(v) {
-    for (const cell of this.cells ?? []) this.setState(cell, 'selected', cell.dataset.value === String(v));
+    for (const cell of this.cells ?? []) {
+      const on = cell.dataset.value === String(v);
+      this.setState(cell, 'selected', on);
+      cell.textContent = `${lexicon.mark(on, { one: true })} ${cell.dataset.label}`;
+      cell.setAttribute('aria-checked', String(on));
+    }
   }
 }
 
 /**
- * Select: a value cell with ▾ that opens its options by anchored expansion —
+ * Select: a value cell marked ▸ (closed) or ▾ (open) that opens its options by anchored expansion —
  * option rows are inserted below the row inside the same stack, never floated.
  */
 export class SelectControl extends ControlBase {
@@ -135,9 +141,10 @@ export class SelectControl extends ControlBase {
     this.list = this.createElement('div', 'select__list');
     this.list.hidden = true;
     for (const o of this.spec.options ?? []) {
-      const item = this.createElement('button', 'select__option', labels.control(optionLabel(o)));
+      const item = this.createElement('button', 'select__option');
       item.dataset.part = 'control';
       item.dataset.value = String(optionValue(o));
+      item.dataset.label = labels.control(optionLabel(o));
       item.addEventListener('click', () => { this.close(); this.emitChange(optionValue(o)); });
       this.list.appendChild(item);
     }
@@ -152,7 +159,7 @@ export class SelectControl extends ControlBase {
     const button = this.createElement('button', 'control__value');
     this.valueText = this.createElement('span', 'control__value-text');
     this.valueText.dataset.flex = 'w';
-    this.caret = this.createElement('span', 'control__glyph', glyphs.get('dropdown'));
+    this.caret = this.createElement('span', 'control__glyph', glyphs.get('dropdown', 'collapsed'));
     button.append(this.valueText, this.caret);
     button.setAttribute('aria-haspopup', 'listbox');
     button.addEventListener('click', () => (this.list.hidden ? this.open() : this.close()));
@@ -160,14 +167,18 @@ export class SelectControl extends ControlBase {
     row.appendChild(button);
   }
 
-  open() { this.list.hidden = false; this.button.setAttribute('aria-expanded', 'true'); this.setState(this.row, 'active', true); }
-  close() { this.list.hidden = true; this.button.setAttribute('aria-expanded', 'false'); this.setState(this.row, 'active', false); }
+  open() { this.list.hidden = false; this.button.setAttribute('aria-expanded', 'true'); this.caret.textContent = glyphs.get('dropdown', 'expanded'); }
+  close() { this.list.hidden = true; this.button.setAttribute('aria-expanded', 'false'); this.caret.textContent = glyphs.get('dropdown', 'collapsed'); }
 
   writeField(v) {
     if (!this.valueText) return;
     const match = (this.spec.options ?? []).find((o) => optionValue(o) === v);
     this.valueText.textContent = labels.control(match ? optionLabel(match) : String(v ?? ''));
-    for (const item of this.list?.children ?? []) this.setState(item, 'selected', item.dataset.value === String(v));
+    for (const item of this.list?.children ?? []) {
+      const on = item.dataset.value === String(v);
+      this.setState(item, 'selected', on);
+      item.textContent = `${lexicon.mark(on, { one: true })} ${item.dataset.label}`;
+    }
   }
 }
 

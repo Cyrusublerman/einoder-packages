@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDom, findAll } from './fake-dom.js';
-import { Aesthetic, PageFrame } from '@einoder/system';
+import { Aesthetic, PageFrame, Partition } from '@einoder/system';
 
 installFakeDom();
 const { TreeView, GalleryView, PageShell } = await import('../src/index.js');
@@ -40,8 +40,29 @@ test('gallery view places cards exactly where the model says and re-flows on res
   assert.deepEqual(masonry.audit().findings, []);
 });
 
-test('page shell matches the SiteBoy frame for any aesthetic', () => {
+test('page shell on the cell grid: boxes at their content rects, each line drawn once on its cut', () => {
   for (const a of [Aesthetic.siteboy(), Aesthetic.siteboy().with({ f: 18, margin: { mode: 'S' } })]) {
+    const shell = new PageShell({ aesthetic: a, title: 'Ali Einoder', nav: 'Sections' });
+    const root = shell.render();
+    shell.resizeTo({ w: 1280, h: 800 });
+    const model = new PageFrame(a).compute({ w: 1280, h: 800 });
+    assert.ok(root.classList.contains('layout--cut'));
+    assert.equal(root.style.getPropertyValue('--f'), `${Math.round(model[0].grid.f * 100) / 100}px`);
+    for (const b of model.slice(1)) {
+      const el = byId(root, b.id);
+      const r = (v) => `${Math.round(v * 100) / 100}px`;
+      assert.equal(el.style.getPropertyValue('--w'), r(b.w - 1), b.id);
+      assert.equal(el.style.getPropertyValue('--x'), r(b.x + 0.5 - model[0].x), b.id);
+      assert.ok(!['top', 'left', 'right', 'bottom'].some((s) => el.classList.contains(`has-border-${s}`)), 'no CSS borders on a cut layout');
+    }
+    assert.equal(findAll(root, (n) => n.tagName === 'LINE').length, Partition.lines(model).length);
+    assert.equal(byId(root, 'header-toggle').textContent, PageFrame.TOGGLE);
+    assert.deepEqual(shell.audit().findings, []);
+  }
+});
+
+test('page shell matches the SiteBoy frame for any aesthetic', () => {
+  for (const a of [Aesthetic.siteboy(), Aesthetic.siteboy().with({ f: 18, margin: { mode: 'S' } })].map((x) => x.with({ grid: { mode: 'px' } }))) {
     const shell = new PageShell({ aesthetic: a, title: 'Ali Einoder', section: 'Art', nav: 'Sections', prev: 'Prints', next: 'Murals' });
     const root = shell.render();
     shell.resizeTo({ w: 1280, h: 800 });

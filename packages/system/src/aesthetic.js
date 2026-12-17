@@ -36,7 +36,10 @@ const SITEBOY = Object.freeze({
   sidebar: 'half',
   // 'none': every size is F × ratio or a share of its parent, never rounded (Ali, 16 Dec).
   // 'siteboy': reproduce core/config.js, which floors the frame height to F and splits to whole px.
-  snap: 'none',                              // 'half' = subheader title width (live site), or a number of F
+  snap: 'none',
+  // 'cells' (judgement call, 17 Dec): F is derived so the frame is a whole number of letters wide,
+  // lines sit on the cuts and every box is whole cells by whole lines. 'px': SiteBoy geometry, unrounded.
+  grid: { mode: 'cells', module: 12 },                              // 'half' = subheader title width (live site), or a number of F
 });
 
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -103,6 +106,8 @@ export class Aesthetic {
     }
     if (!['B', 'S'].includes(p.margin.mode)) out.push('margin.mode must be B or S');
     if (!['none', 'siteboy'].includes(p.snap)) out.push('snap must be none or siteboy');
+    if (!['cells', 'px'].includes(p.grid.mode)) out.push('grid.mode must be cells or px');
+    if (!(Number.isInteger(p.grid.module) && p.grid.module > 0 && p.grid.module % 4 === 0)) out.push('grid.module must be a positive multiple of 4');
     return out;
   }
 
@@ -130,12 +135,20 @@ export class Aesthetic {
       '--font-family': p.font.family,
       '--font-mono': p.font.mono,
       '--line-height': String(p.font.lineHeight),
+      // One letter cell and one line; a CellGrid renderer overrides --f with the derived F.
+      '--c': `calc(var(--f) * ${p.font.charWidth})`,
+      '--l': `calc(var(--f) * ${p.font.lineHeight})`,
+      // Control row height and text inset: one line and one cell on a cell grid, SiteBoy's 2F and F/2 otherwise.
+      '--row': p.grid.mode === 'cells' ? 'var(--l)' : 'calc(var(--f) * 2)',
+      '--pad': p.grid.mode === 'cells' ? 'var(--c)' : 'calc(var(--f) / 2)',
+      // Nothing below F on a cell grid (rulebook): control text is F, one letter per cell.
       '--line': `${p.line}px`,
       '--margin': `${this.marginPx()}px`,
       '--motion': `${p.motion.ms}ms ${p.motion.easing}`,
       '--opacity-disabled': String(p.opacity.disabled),
       '--opacity-hover': String(p.opacity.hover),
     });
+    if (p.grid.mode === 'cells') out['--font-control'] = 'var(--f)';
     return out;
   }
 

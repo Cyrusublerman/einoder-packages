@@ -1,10 +1,10 @@
 /**
  * Block — a structural group of controls in the sidebar stack.
- * Title row 1.5F in Title Case, structural glyph +/− on the right.
+ * Title row in Title Case; ▸/▾ for closed/open, (*)/( ) for a chosen block (lexicon).
  * Modes: container (always open), collapsible, selectable (title selects the block).
  */
 import { BaseComponent } from '../foundation.js';
-import { glyphs, labels } from '@einoder/system';
+import { glyphs, labels, lexicon } from '@einoder/system';
 
 export class Block extends BaseComponent {
   constructor(spec, { onSelect = null } = {}) {
@@ -68,7 +68,10 @@ export class Block extends BaseComponent {
     if (!this.element) return;
     this.body.hidden = this.collapsed;
     this.setState(this.element, 'selected', this.selected);
-    if (this.glyph) this.glyph.textContent = glyphs.get('structural', this.collapsed ? 'collapsed' : 'expanded');
+    if (!this.glyph) return;
+    this.glyph.textContent = this.spec.mode === 'selectable'
+      ? lexicon.mark(this.selected, { one: true })
+      : glyphs.get('structural', this.collapsed ? 'collapsed' : 'expanded');
   }
 
   destroy() {

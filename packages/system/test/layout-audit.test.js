@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Aesthetic, ToolFrame, PageFrame, Partition, DesignAudit, Scale } from '../src/index.js';
+import { Aesthetic, ToolFrame, PageFrame, Partition, DesignAudit, Scale, CellGrid } from '../src/index.js';
 
 // Parity with config.js needs its rounding; the default ('none') never rounds.
 const aesthetic = Aesthetic.siteboy().with({ snap: 'siteboy' });
@@ -81,8 +81,8 @@ test('the audit catches each kind of break', () => {
   assert.equal(report.passed, false);
 });
 
-test('default aesthetic never rounds: frame and splits are exact shares (Ali, 16 Dec)', () => {
-  const free = new PageFrame(Aesthetic.siteboy());
+test('px mode never rounds: frame and splits are exact shares (Ali, 16 Dec)', () => {
+  const free = new PageFrame(Aesthetic.siteboy().with({ grid: { mode: 'px' } }));
   const s = free.splits({ w: 1001, h: 700 });
   assert.equal(s.title, (1001 - 2 - 2) / 2);
   assert.equal(free.rect({ w: 1001, h: 700 }).h, 698);
@@ -102,4 +102,49 @@ test('unrounded frames pass the audit across the sweep', () => {
     }
   }
   assert.ok(frames > 4600);
+});
+
+test('cell grid: F is derived so the frame is whole letters wide, lines sit on the cuts', () => {
+  const a = Aesthetic.siteboy();
+  for (const [w, h] of [[320, 480], [390, 844], [1001, 700], [1280, 800], [2560, 1440]]) {
+    const boxes = new PageFrame(a).compute({ w, h });
+    const g = boxes[0].grid;
+    assert.equal(g.cols % 12, 0, `${w}: ${g.cols} columns`);
+    assert.ok(Math.abs(g.c * g.cols - box(boxes, 'frame').w) < 1e-9);
+    assert.ok(Math.abs(g.f / a.params.f - 1) < 0.2, `${w}: F ${g.f}`);
+    // Line to line, children tile the parent exactly; content is the box minus one line.
+    const title = box(boxes, 'header-title');
+    assert.equal(title.w, (g.cols / 2) * g.c);
+    assert.equal(title.content.w, title.w - 1);
+    assert.equal(box(boxes, 'header').h, g.l);
+    // Leftover height is split equally above and below.
+    const frame = box(boxes, 'frame');
+    assert.ok(Math.abs((frame.y - 1) - (h - 1 - frame.y - frame.h)) < 1e-9);
+  }
+  assert.equal(CellGrid.controlCells('OK'), 4);
+  assert.equal([...PageFrame.TOGGLE].length, 5);
+});
+
+test('cell-grid frames pass the audit, including whole cells, across the sweep', () => {
+  const a = Aesthetic.siteboy();
+  const audit = new DesignAudit(a.scale);
+  let frames = 0;
+  for (let w = 320; w <= 2560; w += 37) {
+    for (let h = 480; h <= 1440; h += 53) {
+      for (const frame of [new PageFrame(a), new PageFrame(a, { chrome: 'plain' }), new ToolFrame(a, { tabs: 3 }), new ToolFrame(a.with({ sidebar: 30, margin: { mode: 'S' } }), { tabs: 2 })]) {
+        const r = audit.run(frame.compute({ w, h }));
+        assert.ok(r.rules.includes('whole-cell'));
+        assert.deepEqual(r.findings, [], `${frame.constructor.name} ${w}×${h}`);
+        frames += 1;
+      }
+    }
+  }
+  assert.ok(frames > 4600);
+});
+
+test('the whole-cell rule catches a box that is not whole cells', () => {
+  const boxes = new PageFrame(Aesthetic.siteboy()).compute({ w: 1280, h: 800 });
+  box(boxes, 'header-toggle').w += 3;
+  const r = new DesignAudit(Aesthetic.siteboy().scale).run(boxes);
+  assert.ok(r.findings.some((f) => f.rule === 'whole-cell' && f.box === 'header-toggle'));
 });

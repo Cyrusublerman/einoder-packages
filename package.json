@@ -10,6 +10,7 @@
     "dev": "npm run dev -w @einoder/dev-shell",
     "test": "node --test packages/*/test/*.test.js",
     "audit:source": "node scripts/audit-source.mjs",
-    "build:tokens": "node scripts/build-tokens.mjs"
+    "build:tokens": "node scripts/build-tokens.mjs",
+    "budget": "node scripts/budget.mjs"
   }
 }

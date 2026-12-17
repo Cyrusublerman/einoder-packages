@@ -1,3 +1,4 @@
+import { lexicon } from '@einoder/system';
 import { BaseComponent } from '../foundation.js';
 
 export class Button extends BaseComponent {
@@ -52,8 +53,8 @@ export class Button extends BaseComponent {
       el.type = 'button';
       el.title = btn.title ?? '';
       el.dataset.value = String(value);
-      el.textContent = btn.text ?? '';
-      this.setState(el, 'selected', this._isActive(value));
+      el.dataset.label = btn.text ?? '';
+      this._mark(el, this._isActive(value));
       el.addEventListener('click', () => this._handleClick(btn, index));
       this.appendElement(this.element, el);
       this.buttonElements.push(el);
@@ -85,9 +86,15 @@ export class Button extends BaseComponent {
   }
 
   _sync() {
-    this.buttonElements.forEach((el, i) => {
-      this.setState(el, 'selected', this._isActive(this.buttons[i].value ?? i));
-    });
+    this.buttonElements.forEach((el, i) => this._mark(el, this._isActive(this.buttons[i].value ?? i)));
+  }
+
+  /** Chosen is a mark, never inversion: (*) / ( ) for radio, [x] / [ ] for toggle (lexicon). */
+  _mark(el, on) {
+    this.setState(el, 'selected', on);
+    const label = el.dataset.label ?? '';
+    el.textContent = this.mode === 'action' ? label : `${lexicon.mark(on, { one: this.mode === 'radio' })} ${label}`;
+    if (this.mode !== 'action') el.setAttribute(this.mode === 'radio' ? 'aria-checked' : 'aria-pressed', String(on));
   }
 
   setDisabled(disabled) {

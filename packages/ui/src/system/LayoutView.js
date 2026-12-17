@@ -7,7 +7,7 @@
  *   GalleryView  GridLayout or MasonryLayout
  *   PageShell    PageFrame       (header, subheader, footer and a content slot)
  */
-import { Aesthetic, DesignAudit, GridLayout, MasonryLayout, PageFrame, TreeLayout, labels } from '@einoder/system';
+import { Aesthetic, DesignAudit, GridLayout, MasonryLayout, PageFrame, Partition, TreeLayout, labels } from '@einoder/system';
 import { BaseComponent } from '../foundation.js';
 import { DomProbe } from './DomProbe.js';
 
@@ -34,8 +34,15 @@ export class LayoutView extends BaseComponent {
   draw() {
     this.result = this.measure();
     const [container, ...boxes] = this.result.boxes;
-    // Absolute children are placed from the container's padding edge, inside its own border.
-    this.origin = { x: container.x + container.borders.left, y: container.y + container.borders.top };
+    // Cut layouts: boxes sit at their content rects and every line is drawn once on its cut (SVG).
+    // Otherwise absolute children are placed from the container's padding edge, inside its own border.
+    this.cut = Boolean(container.cut);
+    this.element.classList.toggle('layout--cut', this.cut);
+    this.origin = this.cut ? { x: container.x, y: container.y } : { x: container.x + container.borders.left, y: container.y + container.borders.top };
+    if (container.grid) {
+      this.setCssVar(this.element, '--f', px(container.grid.f));
+      if (this.cut) { this.setCssVar(this.element, '--c', px(container.grid.c)); this.setCssVar(this.element, '--l', px(container.grid.l)); }
+    }
     this.place(this.element, container, true);
     const seen = new Set();
     for (const b of boxes) {
@@ -54,11 +61,12 @@ export class LayoutView extends BaseComponent {
       el.classList.toggle('is-collapsed', Boolean(b.collapsed));
     }
     for (const [id, el] of this.nodes) if (!seen.has(id)) { this.detachElement(el); this.nodes.delete(id); }
-    this.drawLines(this.result.lines ?? []);
+    this.drawLines([...(this.cut ? Partition.lines(this.result.boxes) : []), ...(this.result.lines ?? [])]);
     return this.result;
   }
 
-  place(el, b, isRoot = false) {
+  place(el, box, isRoot = false) {
+    const b = !isRoot && this.cut && box.content ? box.content : box;
     if (!isRoot) {
       this.setCssVar(el, '--x', px(b.x - this.origin.x));
       this.setCssVar(el, '--y', px(b.y - this.origin.y));
@@ -76,10 +84,11 @@ export class LayoutView extends BaseComponent {
     if (!lines.length) return;
     const { w, h } = this.result.boxes[0];
     this.svg = this.createSvgElement('svg', { class: 'layout__lines', width: w, height: h, viewBox: `0 0 ${w} ${h}` });
+    const at = (v) => (this.cut ? Math.round(v * 100) / 100 : Math.round(v));
     for (const l of lines) {
       this.svg.appendChild(this.createSvgElement('line', {
-        x1: Math.round(l.x1 - this.origin.x), y1: Math.round(l.y1 - this.origin.y),
-        x2: Math.round(l.x2 - this.origin.x), y2: Math.round(l.y2 - this.origin.y),
+        x1: at(l.x1 - this.origin.x), y1: at(l.y1 - this.origin.y),
+        x2: at(l.x2 - this.origin.x), y2: at(l.y2 - this.origin.y),
         'data-kind': l.kind, 'data-node': l.node,
       }));
     }
@@ -155,7 +164,7 @@ export class PageShell extends LayoutView {
   constructor({ aesthetic = Aesthetic.siteboy(), chrome = 'page', title = '', section = '', nav = '', prev = '', next = '', footer = '' } = {}) {
     super(new PageFrame(aesthetic, { chrome }), null, { kind: `page-${chrome}`, aesthetic });
     this.texts = {
-      'header-title': labels.control(title), 'header-toggle': '☼', 'header-nav': labels.control(nav),
+      'header-title': labels.control(title), 'header-toggle': PageFrame.TOGGLE, 'header-nav': labels.control(nav),
       'subheader-title': labels.control(section), 'subheader-prev': prev ? `← ${labels.control(prev)}` : '',
       'subheader-next': next ? `${labels.control(next)} →` : '', footer: labels.control(footer),
     };
@@ -169,8 +178,7 @@ export class PageShell extends LayoutView {
   }
 
   decorate(el, b) {
-    const sides = Object.entries(b.borders).filter(([, v]) => v).map(([k]) => k);
-    for (const s of sides) el.classList.add(`has-border-${s}`);
+    if (!b.cut) for (const [side, v] of Object.entries(b.borders)) if (v) el.classList.add(`has-border-${side}`);
     if (b.role === 'surface') this.content = el;
   }
 

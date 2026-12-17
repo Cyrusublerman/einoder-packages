@@ -47,8 +47,9 @@ export class StateModel {
     return `is-${state}`;
   }
 
-  /** Deterministic text for the loading state (no spinners). */
-  static loadingText(subject = '') {
-    return subject ? `LOADING ${String(subject).toUpperCase()}...` : 'LOADING...';
+  /** Deterministic text for the loading state: the lexicon's [BUSY] tag, an optional count, no spinners. */
+  static loadingText(subject = '', { done = null, total = null } = {}) {
+    const count = total != null ? ` ${done ?? 0}/${total}` : '';
+    return `[BUSY]${count}${subject ? ` LOADING ${String(subject).toUpperCase()}` : ''}`;
   }
 }

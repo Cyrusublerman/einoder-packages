@@ -26,7 +26,8 @@ for (const file of ['tool.css', 'layout.css']) {
 
   test(`${file}: font sizes are F×0.75 or F`, () => {
     const sizes = [...body.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1].trim());
-    assert.ok([...new Set(sizes)].every((s) => ['calc(var(--f) * 0.75)', 'var(--f)'].includes(s)), `sizes: ${sizes}`);
+    const ok = ['calc(var(--f) * 0.75)', 'var(--f)', 'var(--font-control, calc(var(--f) * 0.75))'];
+    assert.ok([...new Set(sizes)].every((s) => ok.includes(s)), `sizes: ${sizes}`);
   });
 
   test(`${file}: horizontal dividers are border-left only`, () => {

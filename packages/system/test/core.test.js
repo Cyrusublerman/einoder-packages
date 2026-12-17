@@ -15,14 +15,16 @@ test('scale derives every size from F', () => {
 });
 
 test('glyphs follow the semiotics table', () => {
-  assert.equal(glyphs.get('structural', 'expanded'), '−');
+  assert.equal(glyphs.get('structural', 'expanded'), '▾');
   assert.equal(glyphs.get('disclosure', 'collapsed'), '▸');
   assert.equal(glyphs.side('disclosure'), 'left');
   assert.deepEqual(glyphs.findProhibited('CLOSE ✕'), ['✕']);
   assert.deepEqual(glyphs.findProhibited('PLAY ▶ ×'), []);
   assert.equal(glyphs.findProhibited('DONE 🎉').length, 1);
-  assert.ok(glyphs.misused('▼', 'structural'));
-  assert.ok(!glyphs.misused('▼', 'sortDesc'));
+  assert.deepEqual(glyphs.findProhibited('SORT ▼'), ['▼']);
+  assert.ok(glyphs.misused('↓', 'structural'));
+  assert.ok(!glyphs.misused('↓', 'sortDesc'));
+  assert.ok(!glyphs.misused('…', 'browse'));
 });
 
 test('labels apply the text treatment', () => {
@@ -42,7 +44,8 @@ test('state model only allows legal changes', () => {
   assert.throws(() => m.set('uninitiated'));
   assert.equal(m.className(), 'is-active');
   assert.deepEqual(seen, ['uninitiated>loading', 'loading>active']);
-  assert.equal(StateModel.loadingText('polygon calculator'), 'LOADING POLYGON CALCULATOR...');
+  assert.equal(StateModel.loadingText('polygon calculator'), '[BUSY] LOADING POLYGON CALCULATOR');
+  assert.equal(StateModel.loadingText('tiles', { done: 3, total: 12 }), '[BUSY] 3/12 LOADING TILES');
 });
 
 test('schema normalises, defaults and rejects bad definitions', () => {

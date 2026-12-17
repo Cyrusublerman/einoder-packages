@@ -34,7 +34,7 @@ test('renders the schema with the text treatment and glyphs', () => {
   assert.deepEqual(byClass(root, 'tabbar__tab').map((t) => t.textContent), ['INPUTS', 'OUTPUT']);
   assert.deepEqual(byClass(root, 'block__title-text').map((t) => t.textContent), ['Size and Shape', 'Extra', 'Result']);
   assert.deepEqual(byClass(root, 'control__label').map((t) => t.textContent), ['WIDTH', 'UNIT', 'SNAP', 'FIT', 'NAME', 'AREA']);
-  assert.deepEqual(byClass(root, 'block__glyph').map((t) => t.textContent), ['−', '+']);
+  assert.deepEqual(byClass(root, 'block__glyph').map((t) => t.textContent), ['▾', '▸']);
   assert.equal(byClass(root, 'toolbar__status')[0].textContent, 'STATUS: READY');
   assert.equal(findAll(root, (el) => el.style.props.size > 0 && el !== root).length, 0, 'no inline styles below the root');
 });
@@ -82,19 +82,20 @@ test('toggle, choice, blocks and tabs change state by class, not colour', () => 
   toggle.click();
   assert.equal(shell.getValue('snap'), true);
   assert.ok(toggle.classList.contains('is-selected'));
-  assert.equal(byClass(toggle, 'control__glyph')[0].textContent, '✓');
+  assert.equal(byClass(toggle, 'control__glyph')[0].textContent, '[x]');
 
   const cells = byClass(root, 'control__cell');
   cells[1].click();
   assert.equal(shell.getValue('fit'), 'fill');
   assert.deepEqual(cells.map((c) => c.classList.contains('is-selected')), [false, true]);
+  assert.deepEqual(cells.map((c) => c.textContent.slice(0, 3)), ['( )', '(*)'], 'chosen is a mark, not inversion');
 
   const extra = byClass(root, 'block')[1];
   const body = byClass(extra, 'block__body')[0];
   assert.equal(body.hidden, true);
   byClass(extra, 'block__title')[0].click();
   assert.equal(body.hidden, false);
-  assert.equal(byClass(extra, 'block__glyph')[0].textContent, '−');
+  assert.equal(byClass(extra, 'block__glyph')[0].textContent, '▾');
 
   const panels = byClass(root, 'tool__panel');
   assert.deepEqual(panels.map((p) => p.hidden), [false, true]);
@@ -142,11 +143,14 @@ test('frame model drives margin, sidebar width and canvas height for any aesthet
   const { Aesthetic } = await import('@einoder/system');
   const { shell, root } = mountShell();
   shell.applyOrientation({ w: 1280, h: 800 });
+  const model = shell.frame.compute({ w: 1280, h: 800 });
   assert.equal(root.style.getPropertyValue('--tool-margin'), '1px');
-  assert.equal(root.style.getPropertyValue('--sidebar-w'), '638px');
+  assert.equal(root.style.getPropertyValue('--sidebar-w'), `${model.find((x) => x.id === 'sidebar').w}px`);
+  assert.equal(root.style.getPropertyValue('--f'), `${model[0].grid.f}px`, 'F derived on the cell grid');
+  assert.equal(model[0].grid.cols % 12, 0);
   assert.ok(root.classList.contains('tool--landscape'));
 
-  const wide = new ToolShell(DEF, { aesthetic: Aesthetic.siteboy().with({ f: 16, sidebar: 20, margin: { mode: 'S' } }) })
+  const wide = new ToolShell(DEF, { aesthetic: Aesthetic.siteboy().with({ f: 16, sidebar: 20, margin: { mode: 'S' }, grid: { mode: 'px' } }) })
     .mount(document.createElement('div'));
   wide.applyOrientation({ w: 1280, h: 800 });
   assert.equal(wide.element.style.getPropertyValue('--tool-margin'), '64px');

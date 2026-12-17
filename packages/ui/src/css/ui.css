@@ -4,7 +4,7 @@
 .button {
     font-family: var(--font-family, monospace);
     font-size: calc(var(--f) * 0.75);
-    line-height: calc(var(--f) * 2);
+    line-height: var(--row, calc(var(--f) * 2));
     height: var(--button-h, calc(var(--f) * 2));
     padding: 0 var(--f);
     background: var(--c-bg);
@@ -14,7 +14,7 @@
     text-transform: uppercase;
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
+    text-overflow: clip; text-overflow: '~';
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -31,8 +31,7 @@
     cursor: not-allowed;
 }
 
-.button:not(:disabled):hover,
-.button.is-selected {
+.button:focus-visible {
     background: var(--c-text);
     color: var(--c-bg);
 }
@@ -138,7 +137,7 @@
     text-transform: uppercase;
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
+    text-overflow: clip; text-overflow: '~';
     display: flex;
     align-items: center;
     box-sizing: border-box;
@@ -158,12 +157,12 @@
     gap: calc(var(--f) * 0.25);
 }
 
-.page-header-nav.is-open,
-.page-header-home:hover,
-.page-header-nav:hover,
-.subheader-prev:hover,
-.subheader-next:hover,
-.footer-item:hover {
+.page-header-home:focus-visible,
+.page-header-nav:focus-visible,
+.subheader-prev:focus-visible,
+.subheader-next:focus-visible,
+.footer-item:focus-visible,
+[aria-current="page"] {
     background: var(--c-text);
     color: var(--c-bg);
 }
@@ -222,7 +221,7 @@
 .admin-tab-bar-cell {
     flex: 1;
     min-width: calc(var(--f) * 4);
-    height: calc(var(--f) * 2);
+    height: var(--row, calc(var(--f) * 2));
     padding: 0 var(--f);
     border: none;
     border-left: 1px solid var(--c-border);
@@ -230,20 +229,20 @@
     color: var(--c-text);
     font-family: inherit;
     font-size: calc(var(--f) * 0.75);
-    line-height: calc(var(--f) * 2);
+    line-height: var(--row, calc(var(--f) * 2));
     text-align: center;
     text-transform: uppercase;
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
+    text-overflow: clip; text-overflow: '~';
     cursor: pointer;
     box-sizing: border-box;
 }
 
 .admin-tab-bar-cell:first-child { border-left: none; }
 
-.admin-tab-bar-cell:hover,
-.admin-tab-bar-cell.is-selected {
+.admin-tab-bar-cell:focus-visible,
+.admin-tab-bar-cell[aria-pressed="true"] {
     background: var(--c-text);
     color: var(--c-bg);
 }
