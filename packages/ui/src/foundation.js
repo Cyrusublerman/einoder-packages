@@ -29,6 +29,12 @@ export class BaseComponent {
     return element;
   }
 
+  createSvgElement(tag, attributes = {}) {
+    const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attributes)) element.setAttribute(k, String(v));
+    return element;
+  }
+
   clearElement(element) {
     if (!element) return;
     element.replaceChildren();

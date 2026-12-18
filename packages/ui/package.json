@@ -4,9 +4,15 @@
   "type": "module",
   "exports": {
     ".": "./src/index.js",
-    "./css": "./src/css/ui.css"
+    "./css": "./src/css/ui.css",
+    "./css/tool": "./src/css/tool.css",
+    "./css/layout": "./src/css/layout.css"
   },
   "peerDependencies": {
-    "@einoder/tokens": "0.1.0"
+    "@einoder/tokens": "0.1.0",
+    "@einoder/system": "0.1.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
   }
 }

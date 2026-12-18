@@ -1,0 +1,73 @@
+/* Layout views: positions and sizes come only from the model (--x --y --w --h). */
+.layout {
+    --rule: var(--line, 1px) solid var(--c-border);
+    position: relative;
+    width: var(--w);
+    height: var(--h);
+    box-sizing: border-box;
+    color: var(--c-text);
+    background: var(--c-bg);
+    font-family: var(--font-mono);
+}
+
+.layout__box {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+    height: var(--h);
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.layout__lines { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.layout__lines line { stroke: var(--c-text); stroke-width: var(--line, 1px); }
+
+/* Tree */
+.layout--tree .layout__label {
+    display: flex;
+    align-items: center;
+    font-size: var(--f);
+    white-space: nowrap;
+    background: var(--c-bg);
+    cursor: pointer;
+}
+.layout--tree .layout__label:focus-visible,
+.layout--tree .layout__label[aria-current="page"] { background: var(--c-text); color: var(--c-bg); outline: 0; }
+.layout--tree .layout__description {
+    font-size: calc(var(--f) * 0.75);
+    line-height: 1.4;
+    color: var(--c-border);
+}
+
+/* Gallery grid */
+.layout__card { border: var(--rule); cursor: pointer; }
+.layout__image { background: var(--c-bg); }
+.layout__img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.layout--gallery-grid .layout__label {
+    display: flex;
+    align-items: center;
+    font-size: calc(var(--f) * 0.75);
+    text-transform: uppercase;
+}
+.layout--gallery-masonry .layout__image { cursor: pointer; }
+
+/* Page frame: the root owns its edges, every later sibling draws the shared line */
+.layout[class*="layout--page-"] { border: var(--rule); margin: var(--margin, 1px); }
+.layout__box.has-border-top { border-top: var(--rule); }
+.layout__box.has-border-left { border-left: var(--rule); }
+.layout--cut[class*="layout--page-"] { border: 0; }
+.layout--cut .layout__lines line { stroke: var(--c-border); shape-rendering: crispEdges; }
+.layout__cell,
+.layout__control {
+    display: flex;
+    align-items: center;
+    padding: 0 var(--pad, calc(var(--f) * 0.5));
+    line-height: var(--line-height, 1.5);
+    font-size: var(--f);
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.layout__box[data-id="header-toggle"] { justify-content: center; padding: 0; cursor: pointer; }
+.layout__surface { overflow: auto; }
+.layout__surface > .layout { position: relative; }

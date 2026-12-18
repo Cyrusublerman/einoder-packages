@@ -1,5 +1,5 @@
 export const PRESETS = Object.freeze(['site', 'lab']);
-export const F_PX = 14;
+export const F_PX = 14; // mirrors Aesthetic.siteboy().params.f in @einoder/system
 
 export function applyPreset(name = 'site', root = globalThis.document?.documentElement) {
   if (!PRESETS.includes(name)) {

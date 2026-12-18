@@ -1,0 +1,72 @@
+# SiteBoy UI analysis (Dec 2026)
+
+Sources: SiteBoy `main` ba3dc66 (Nov 7 2026), einoder-packages 0.1.0 (Nov 7 2026), live einoder.net, design docs in `blog/docs/guides/standards/`.
+
+## What SiteBoy has
+
+- **A strong written law**: F=14px grid, 4 role colours over the VGA palette, recursive partitioning, single-owner borders, glyph table, text treatment, state taxonomy, composite component contract (I1–I9, C1–C5).
+- **One tool builder**: `tools/core/tool-base.js` (2,332 lines) turns positional `TOOL_CONFIG` arrays into tabs → blocks → controls; 34 tools use it.
+- **~90 components** under `shared/components/` sharing `BaseComponent` (`shared/foundation.js`).
+
+## Measured gaps (`npm run audit:source -- siteboy/assets`)
+
+| Measure | SiteBoy assets | Extracted `ui/src/system` + `tool.css` |
+| --- | --- | --- |
+| Inline style writes | 1,866 (76 in ToolBase) | 1 (DomProbe's temporary probe) |
+| `window.*` globals (MathematicalFoundation, ResizeManager, debugLog, ComponentLibrary) | 895 | 0 |
+| Raw colours in CSS / palette vars in JS | 84 / 71 | 0 / 0 |
+| px literals off the F/2 grid | 373 of 555 | 0 |
+| `border-right` dividers (law: border-left) | 91 | 0 |
+| Prohibited glyphs / emoji outside log lines | 216 | 0 |
+| Design rules with an automated check | 1 regex (`tools/lint/design-rules.mjs`) | 7 measured rules, 2,318-viewport sweep |
+
+Counts include canvas drawing code, so they overstate UI breaches; the direction holds.
+
+## Coupling that blocked reuse
+
+- ToolBase needs `deps.ComponentLibrary`, `window.MathematicalFoundation`, `window.ResizeManager`, p5/canvas specifics.
+- `--F` (foundation.js) vs `--f` (CSS); `base.css` hardcodes derived px values.
+- Config shape is guessed: >1 top-level `[string, array]` items are read as tabs, so a multi-block config without tabs is misread (covered by an adapter test).
+- Self-breaches seen in ToolBase and live: tab text at F not F×0.75, `border-right` tab dividers, hover via `--vga-gray`, uppercase block titles, gaps between boxed number inputs.
+
+## What the extraction keeps and changes
+
+Keeps: the law, the tabs → blocks → controls model, getValue/setValue(v, trigger)/onUpdate.
+Changes: object schema (positional arrays via `SiteBoyConfigAdapter`), registry instead of a type table, CSS classes and `--f` vars instead of inline styles, state by `is-*` classes, geometry from a layout model the audit can measure.
+
+## Variants and parity (measured)
+
+| Variant | SiteBoy source | Model | Check |
+| --- | --- | --- | --- |
+| Page frame, all chromes | `core/config.js`, `shared/layout.js` | `PageFrame` | equal to the pixel with config.js run as an oracle at 4 viewports; 8,113 frames audited clean |
+| Tool base | `tools/core/tool-base.js` | `ToolFrame` + `ToolShell` | sidebar half-width as live, 'S' margin and fixed sidebar as parameters |
+| Home tree | `sections/home_section.js`, `tree-toc-core.js` | `TreeLayout` | columns and rows equal SiteBoy's own TreeTOC, open and folded |
+| Gallery grid | `masonry-gallery.js` ImageGrid | `GridLayout` | card formula and orphan row; swept 320–2560px clean |
+| Masonry | `masonry-gallery.js` MasonryGallery | `MasonryLayout` | breakpoint columns; CSS-columns order made exact (optimal balance) |
+
+Aesthetics: SiteBoy mixes 0.1–0.3s transitions and .5–.95 opacities; `Aesthetic` fixes one value each, so a look is
+its parameter set and its fingerprint. Default margin is 1px, as the live config.js uses.
+
+Decided 16 Dec (Ali): monospace is the default face, and nothing is rounded (`snap: 'none'`); `snap: 'siteboy'` reproduces config.js for parity checks.
+Decided 16 Dec (Ali): Fira Mono replaces Atkinson Hyperlegible Mono. Measured: advance 3/5 em (Atkinson 79/125), box-drawing and block glyphs fill exactly 1.5 em, 16 KB latin woff2. Only Fira Mono 400 and 700 are loaded.
+
+Open decisions (see the SiteBoy design ideology doc): division with fixed, fraction and one fill term; motion only where an element keeps its identity; one margin source.
+
+Module coverage: `docs/siteboy-module-map.md` — 560 modules, 181 UI; 62 covered (34%), 119 gaps listed by name
+(lightbox, artwork page, image strip, prose blocks, charts, canvas/animation and specialist inputs, admin editors).
+
+## Judgement calls, 17 Dec (Ali: "do your best judgement until all works"). Each is one parameter or one table row, so any can be reversed.
+- Lines sit on the cut (`grid.mode: 'cells'`). Boxes are measured line to line, so 5 headers are each exactly 1/5; content = box minus one line. `grid.mode: 'px'` and `snap: 'siteboy'` keep the old geometry.
+- F is derived: columns = nearest multiple of 12 to width / (0.6·F); F = width / (0.6·columns). 12 splits into 2, 3, 4, 6 and 12 whole parts.
+- Rows are one line (1.5F), not SiteBoy's 2F, matching the rulebook's l and Fira Mono's box glyphs.
+- Leftover height (under one line) is split equally above and below the frame.
+- The theme toggle is `[ ☼ ]`, 5 cells: a button's width is its text.
+- Control text is F on the cell grid (rulebook: nothing below F); 0.75F only in px mode.
+- Chosen is a mark, never inversion: `[x] [ ] [-]` for any number, `(*) ( )` for one of a set. Inverse is kept for focus, the current page and the current tab.
+- Hover adds no style anywhere.
+- `▸ ▾` mean closed/open for sections, blocks, menus and drop-downs (replaces + − and the lone ▾). `↑ ↓` sort (▲ ▼ now prohibited).
+- `…` only asks for more first; `~` ends cut-off text (CSS falls back to clip where `text-overflow: '~'` is unsupported). Three dots are flagged by the audit.
+- Bold is "look here" only, so block titles and table heads are no longer bold.
+- Loading reads `[BUSY]` with an optional count.
+- Weight ceilings (gzip JS + CSS + both font weights): page 64 KB (61.7 KB now), tool 72 KB (66.4 KB now). The two font weights are 32 KB of that.
+- Steps: every destination within 2 presses from arrival; `Steps.over(tree)` lists the ones past it.

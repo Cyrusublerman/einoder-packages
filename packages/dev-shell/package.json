@@ -10,7 +10,8 @@
   "dependencies": {
     "@einoder/api-client": "0.1.0",
     "@einoder/tokens": "0.1.0",
-    "@einoder/ui": "0.1.0"
+    "@einoder/ui": "0.1.0",
+    "@einoder/system": "0.1.0"
   },
   "devDependencies": {
     "vite": "^8.0.5"

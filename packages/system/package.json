@@ -1,0 +1,12 @@
+{
+  "name": "@einoder/system",
+  "version": "0.1.0",
+  "description": "SiteBoy design law as code: F scale, glyphs, labels, states, tool schema, partition layout and a measured audit. No DOM.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

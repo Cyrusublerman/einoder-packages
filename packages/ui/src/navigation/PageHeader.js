@@ -1,3 +1,4 @@
+import { lexicon } from '@einoder/system';
 import { BaseComponent } from '../foundation.js';
 
 export class PageHeader extends BaseComponent {
@@ -23,13 +24,14 @@ export class PageHeader extends BaseComponent {
     this.nav = this.createElement('button', 'page-header-nav');
     this.nav.type = 'button';
     this.navText = this.createElement('span', '', this.navLabel);
-    this.navGlyph = this.createElement('span', 'page-header-nav-glyph', '+');
+    this.navGlyph = this.createElement('span', 'page-header-nav-glyph', lexicon.disclosure(false));
     this.appendElement(this.nav, this.navText);
     this.appendElement(this.nav, this.navGlyph);
     this.nav.addEventListener('click', () => {
       this.open = !this.open;
       this.setState(this.nav, 'open', this.open);
-      this.navGlyph.textContent = this.open ? '−' : '+';
+      this.navGlyph.textContent = lexicon.disclosure(this.open);
+      this.nav.setAttribute('aria-expanded', String(this.open));
       this.onNav?.(this.open);
     });
     this.appendElement(this.element, this.nav);
