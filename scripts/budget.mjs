@@ -25,6 +25,7 @@ export function graph(entries) {
     for (const [, spec] of src.matchAll(/(?:^|\n)\s*(?:import|export)\s[^'"]*?from\s+['"]([^'"]+)['"]/g)) {
       if (spec.startsWith('.')) walk(resolve(dirname(file), spec));
       else if (PKG[spec]) walk(resolve(root, PKG[spec]));
+      else if (spec.startsWith('@einoder/system/')) walk(resolve(root, 'packages/system/src', spec.slice('@einoder/system/'.length)));
     }
   };
   entries.forEach((e) => walk(resolve(root, e)));

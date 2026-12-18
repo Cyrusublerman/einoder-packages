@@ -70,3 +70,19 @@ Module coverage: `docs/siteboy-module-map.md` — 560 modules, 181 UI; 62 covere
 - Loading reads `[BUSY]` with an optional count.
 - Weight ceilings (gzip JS + CSS + both font weights): page 64 KB (61.7 KB now), tool 72 KB (66.4 KB now). The two font weights are 32 KB of that.
 - Steps: every destination within 2 presses from arrival; `Steps.over(tree)` lists the ones past it.
+
+## Judgement calls, 18 Dec (prototypes: gallery, tool panel, text desktop in `packages/prototypes`)
+- Tree gap (the rail run) shrinks from 6 to 1 letters until the tree fits; past that it shows `[FAIL]` instead of scrolling sideways.
+- Folded tree nodes show `▸`/`▾` in the label; the 45° fold tick is dropped.
+- Gallery cards have no gutters: cards share cut lines and widths come from `splitCells`, larger parts first. An odd last card spans the row.
+- Gallery images are the nearest square in whole lines; masonry heights are whole lines (2 minimum).
+- Masonry columns come from width in letters (20 letters per column, 4 at most), not from pixels.
+- Tree descriptions are set at F like all text.
+- Field widths come from the longest value text plus unit and `[ - ] [ + ]` (7 letters); labels under 8 letters stack above the field.
+- An empty input shows dim underscores: the one mark for "type here".
+- Buttons say what they do (`[ Create ]`, `[ Close × ]`), never `OK`; `[ OK ]` is kept as the success status tag.
+- Links are aqua on black (blue on black failed contrast); blue on the inverted theme.
+- Overflow in a text window shows its line count in the border (`1-8 of 20`), not a scroll bar mark.
+- Tabs sit in the row under the header; the current one is inverse.
+- `@einoder/system` is imported per module (`@einoder/system/glyphs.js`), which brought the page from 65.9 KB to 54.5 KB under the 64 KB ceiling.
+- The phone keyboard does not redraw the grid while you type in an input (height change with the same width is ignored).

@@ -1,4 +1,4 @@
-import { lexicon } from '@einoder/system';
+import { lexicon } from '@einoder/system/lexicon.js';
 import { BaseComponent } from '../foundation.js';
 
 export class Button extends BaseComponent {

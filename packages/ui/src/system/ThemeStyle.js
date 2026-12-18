@@ -2,7 +2,7 @@
  * ThemeStyle — one <style> element holding Aesthetic.toCss(). Swap the aesthetic and
  * every token on the page changes with it; html.inverted keeps working.
  */
-import { Aesthetic } from '@einoder/system';
+import { Aesthetic } from '@einoder/system/aesthetic.js';
 import { BaseComponent } from '../foundation.js';
 
 export class ThemeStyle extends BaseComponent {

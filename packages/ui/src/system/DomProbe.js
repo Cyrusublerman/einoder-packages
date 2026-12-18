@@ -4,7 +4,8 @@
  * Works on any DOM, not only ToolShell: mark partitions with data-part, flexible
  * dimensions with data-flex="w" | "h" | "wh".
  */
-import { Aesthetic, DesignAudit } from '@einoder/system';
+import { Aesthetic } from '@einoder/system/aesthetic.js';
+import { DesignAudit } from '@einoder/system/audit.js';
 
 const ROLE = { control: 'control', title: 'title', panel: 'stack', block: 'stack' };
 const SIDES = ['top', 'right', 'bottom', 'left'];

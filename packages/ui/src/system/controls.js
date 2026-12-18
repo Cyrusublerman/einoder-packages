@@ -3,7 +3,9 @@
  * an UPPERCASE label cell (flex) and a field cell, separated by one border-left.
  */
 import { ControlBase } from './ControlBase.js';
-import { glyphs, labels, lexicon } from '@einoder/system';
+import { glyphs } from '@einoder/system/glyphs.js';
+import { labels } from '@einoder/system/labels.js';
+import { lexicon } from '@einoder/system/lexicon.js';
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 const decimals = (step) => (String(step).split('.')[1] ?? '').length;

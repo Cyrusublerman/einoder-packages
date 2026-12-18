@@ -4,7 +4,9 @@
  * Modes: container (always open), collapsible, selectable (title selects the block).
  */
 import { BaseComponent } from '../foundation.js';
-import { glyphs, labels, lexicon } from '@einoder/system';
+import { glyphs } from '@einoder/system/glyphs.js';
+import { labels } from '@einoder/system/labels.js';
+import { lexicon } from '@einoder/system/lexicon.js';
 
 export class Block extends BaseComponent {
   constructor(spec, { onSelect = null } = {}) {

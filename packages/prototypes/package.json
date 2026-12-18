@@ -1,0 +1,9 @@
+{
+  "name": "@einoder/prototypes",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Phone-first prototypes built only from @einoder/system: gallery, tool panel, text-mode desktop.",
+  "dependencies": { "@einoder/system": "0.1.0" },
+  "scripts": { "test": "node --test test/*.test.js" }
+}

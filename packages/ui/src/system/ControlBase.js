@@ -8,7 +8,7 @@
  * Subclasses implement buildField() and readField()/writeField().
  */
 import { BaseComponent } from '../foundation.js';
-import { labels } from '@einoder/system';
+import { labels } from '@einoder/system/labels.js';
 
 export class ControlBase extends BaseComponent {
   constructor(spec, { onInput = null, onChange = null } = {}) {

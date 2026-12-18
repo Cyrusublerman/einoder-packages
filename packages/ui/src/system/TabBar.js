@@ -1,6 +1,6 @@
 /** TabBar — equal cells, UPPERCASE at F×0.75, active tab inverted with no bottom border. */
 import { BaseComponent } from '../foundation.js';
-import { labels } from '@einoder/system';
+import { labels } from '@einoder/system/labels.js';
 
 export class TabBar extends BaseComponent {
   constructor(tabs, { active = tabs[0]?.id, onSelect = null } = {}) {

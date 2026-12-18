@@ -8,7 +8,10 @@
  *   draw(shell.getSurface(), shell.getValues());
  */
 import { BaseComponent } from '../foundation.js';
-import { Aesthetic, CONTROL_TYPES, ToolFrame, ToolSchema, labels } from '@einoder/system';
+import { Aesthetic } from '@einoder/system/aesthetic.js';
+import { CONTROL_TYPES, ToolSchema } from '@einoder/system/schema.js';
+import { ToolFrame } from '@einoder/system/layout.js';
+import { labels } from '@einoder/system/labels.js';
 import { ControlRegistry } from './ControlRegistry.js';
 import { Block } from './Block.js';
 import { TabBar } from './TabBar.js';

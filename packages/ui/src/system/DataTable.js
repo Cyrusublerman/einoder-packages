@@ -3,7 +3,7 @@
  * UPPERCASE header at F×0.75, numbers right-aligned, cells divided by border-left.
  */
 import { BaseComponent } from '../foundation.js';
-import { labels } from '@einoder/system';
+import { labels } from '@einoder/system/labels.js';
 
 export class DataTable extends BaseComponent {
   /** @param {{key: string, label: string, numeric?: boolean, precision?: number, unit?: string}[]} columns */

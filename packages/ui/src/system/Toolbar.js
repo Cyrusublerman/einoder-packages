@@ -3,7 +3,7 @@
  * No unclaimed space: the status cell takes whatever the actions leave.
  */
 import { BaseComponent } from '../foundation.js';
-import { labels } from '@einoder/system';
+import { labels } from '@einoder/system/labels.js';
 
 export class Toolbar extends BaseComponent {
   constructor({ actions = [], status = null } = {}, { onAction = null } = {}) {

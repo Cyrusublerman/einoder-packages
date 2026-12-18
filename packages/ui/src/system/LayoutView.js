@@ -7,7 +7,11 @@
  *   GalleryView  GridLayout or MasonryLayout
  *   PageShell    PageFrame       (header, subheader, footer and a content slot)
  */
-import { Aesthetic, DesignAudit, GridLayout, MasonryLayout, PageFrame, Partition, TreeLayout, labels } from '@einoder/system';
+import { Aesthetic } from '@einoder/system/aesthetic.js';
+import { DesignAudit } from '@einoder/system/audit.js';
+import { GridLayout, MasonryLayout, TreeLayout } from '@einoder/system/variants.js';
+import { PageFrame, Partition } from '@einoder/system/layout.js';
+import { labels } from '@einoder/system/labels.js';
 import { BaseComponent } from '../foundation.js';
 import { DomProbe } from './DomProbe.js';
 
