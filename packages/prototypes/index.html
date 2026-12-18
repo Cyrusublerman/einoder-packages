@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>SiteBoy prototypes</title>
-<meta name="claude:search" content="Working prototypes of a monospace design system: a gallery, a drawing tool panel, a text-mode desktop with a terminal and a contents page of every interface part (drop-downs, menus, tabs, check boxes, fields, steppers, sliders, trees, tables, dialogs), all laid out on one letter grid. You switch between them with tabs, open works, change tool settings, sort files and type commands. It looks like a 1990s film computer screen in black and grey with box-drawing lines. Also called a design system demo or UI kit prototype.">
+<meta name="claude:search" content="Working prototypes of a monospace design system: a gallery, a drawing tool panel, a text-mode desktop, and a contents page of 67 interface parts, from buttons, menus, drop-downs, sliders, date and colour pickers, fields, tables, trees and charts to dialogs, notices, windows, a taskbar and a terminal. Each part has its own page showing every state, a live copy to try and the design rules from its rulebook. It looks like a 1990s film computer screen in black and grey, all on one letter grid. Also called a design system demo, UI kit or component library.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;700&display=block">
 <style>
 :root{--font:'Fira Mono',monospace;--bg:#000;--ink:#c0c0c0;--rule:#808080;--dim:#808080;--link:#0ff;--ok:#0f0;--fail:#f00;--warn:#ff0}
@@ -16,6 +16,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 .inv,[tabindex]:focus-visible{background:var(--ink);color:var(--bg);outline:0}
 .dim,[aria-disabled=true]{color:var(--dim)}
 .ok{color:var(--ok)}.fail{color:var(--fail)}.warn{color:var(--warn)}
+.ok.inv,.ok:focus-visible{background:var(--ok);color:var(--bg)}.fail.inv,.fail:focus-visible{background:var(--fail);color:var(--bg)}.warn.inv,.warn:focus-visible{background:var(--warn);color:var(--bg)}
 .lnk{color:var(--link);text-decoration:underline;text-underline-offset:.2em}
 b,.bold{font-weight:700}
 .btn,.opt,.tab,.card,.lnk,[data-go],.scr{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -26,6 +27,10 @@ input{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:10
 .inp input{padding:0}
 .fld input:focus,.inp input:focus{background:var(--ink);color:var(--bg)}
 .rng .inv{display:inline-block;height:var(--l);vertical-align:top}
+.rng.inv .inv,.rng:focus-visible .inv{background:var(--bg)}
+.sw.inv i,.sw:focus-visible i{inset:calc(var(--l)/4) var(--c)!important}
+textarea{-webkit-appearance:none;appearance:none;position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;margin:0;border:0;padding:0 var(--c);background:transparent;color:transparent;caret-color:var(--ink);font:inherit;line-height:var(--l);letter-spacing:0;border-radius:0;outline:0;resize:none;overflow:hidden;white-space:pre-wrap}
+.fld textarea:focus{background:var(--ink);color:var(--bg);caret-color:var(--bg)}
 </style>
 <script type="importmap">{"imports":{"@einoder/system/":"./system/"}}</script>
 </head>

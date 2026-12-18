@@ -32,6 +32,7 @@ class PrototypeBuild {
     const proto = join(this.root, 'packages/prototypes');
     this.walk(join(proto, 'src/main.js'));
     this.files.set(join(proto, 'index.html'), readFileSync(join(proto, 'index.html'), 'utf8'));
+    this.files.set(join(proto, 'data/rules.json'), readFileSync(join(proto, 'data/rules.json'), 'utf8'));
     rmSync(this.out, { recursive: true, force: true });
     let bytes = 0;
     for (const [file, text] of this.files) {

@@ -3,13 +3,13 @@
  * exactly n cells wide, so wrapping and fitting are counted, never measured in a browser.
  */
 export class TextGrid {
-  /** Word-wrap to lines of at most `cells` characters. A word longer than a line is broken. */
+  /** Word-wrap to lines of at most `cells` characters. A button face like "[ Undo ]" stays whole; a word longer than a line is broken. */
   wrap(text, cells) {
     const width = Math.max(1, Math.floor(cells));
     const out = [];
     for (const para of String(text ?? '').split('\n')) {
       let line = '';
-      for (let word of para.split(/\s+/).filter(Boolean)) {
+      for (let word of para.match(/\S*(?:\[ [^\]\n]*? \]|\( \))\S*|\S+/g) ?? []) {
         while ([...word].length > width) {
           if (line) { out.push(line); line = ''; }
           out.push([...word].slice(0, width).join(''));

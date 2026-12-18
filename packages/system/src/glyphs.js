@@ -20,6 +20,10 @@ export const GLYPHS = Object.freeze({
   decrement:  { glyph: '-' },
   increment:  { glyph: '+' },
   close:      { glyph: '×', side: 'right' },
+  minimise:   { glyph: '_' },                                    // window to the taskbar
+  maximise:   { glyph: '□' },                                    // window fills the desk
+  restore:    { glyph: '▣' },                                    // maximised window back to its size
+  help:       { glyph: '?' },                                    // [ ? ] shows help in place
   play:       { glyph: '▶' },
   pause:      { glyph: '⏸' },
   stop:       { glyph: '■' },
@@ -35,7 +39,7 @@ export const PROHIBITED_GLYPHS = Object.freeze(['✕', '✗', '✓', '○', '●
 
 /** Glyphs legal only in one role. */
 export const RESERVED_GLYPHS = Object.freeze({
-  '↑': 'sortAsc', '↓': 'sortDesc', '▶': 'play', '→': 'next', '←': 'previous', '…': 'more', '~': 'truncated', '×': 'close',
+  '↑': 'sortAsc', '↓': 'sortDesc', '▶': 'play', '→': 'next', '←': 'previous', '…': 'more', '~': 'truncated', '×': 'close', '□': 'maximise', '▣': 'restore',
 });
 const SAME_MEANING = Object.freeze({ more: ['browse'], truncated: [] });
 

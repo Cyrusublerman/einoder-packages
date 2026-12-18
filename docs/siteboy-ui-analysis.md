@@ -107,3 +107,19 @@ Module coverage: `docs/siteboy-module-map.md` — 560 modules, 181 UI; 62 covere
 - A dialog is at most 48 letters wide; the act that can't be undone is in the danger colour.
 - A table's sorted column shows ↑ or ↓ after its name; pressing it again turns the order round.
 - Pages: the current page number is inverse (it is the current page); the arrows are dim at either end.
+
+## Calls made for the full parts inventory (18 Dec)
+
+- Inventory: 67 parts in 9 groups cover 97 standard GUI/TUI names; each name links to its part page. The contents page shows the count so gaps are visible.
+- Each part page: every state, a working "Try it" copy, then the rulebook rules for that part (rules load only when a page needs them, 144 KB gzip).
+- Date grid: no chosen mark in the grid; the field says the date. States draw the same face as the working copy.
+- Setting (toggle) is [x] that applies at once; tooltips become a [ ? ] button or the status line.
+- Notices sit in the status line with a history list, never floating toasts.
+- Colour swatches are content, so any colour; each swatch is framed by cuts so black shows on black.
+- Window glyphs: _ minimise, □ maximise, ▣ restore. Overlapping windows are clipped, no shadows.
+- A modal dims the page behind. A submenu opens inline when there is no room beside it. Context menus open from a visible [ ▸ ].
+- Inverse of a status-coloured thing swaps that colour in (focused Delete is red ground, dark text).
+- Chart bars are half a line high so rows stay apart; the value sits at the bar's end. Progress uses the meter's hairline track, no frame.
+- Sort mark goes before a right-aligned heading (↓ Size) so it is never cut.
+- Box edges snap to device pixels, so touching boxes share one edge (removed hairline seams).
+- Text wrap keeps a button face like [ Undo ] whole.

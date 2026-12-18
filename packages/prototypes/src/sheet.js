@@ -30,9 +30,12 @@ export class Sheet {
     return ` ${textGrid.pad(s, w - 2, align)} `;
   }
 
+  /** Box edges snapped to device pixels from the surface origin, so boxes that touch share one edge. */
   style(x, y, w, h) {
-    const { c, l } = this.g;
-    return `left:${n(x * c)}px;top:${n(y * l)}px;width:${n(w * c)}px;height:${n(h * l)}px`;
+    const { c, l } = this.g; const d = Sheet.dpr(); const { ox, oy } = this;
+    const at = (v, o) => Math.round((o + v) * d) / d - o;
+    const L = at(x * c, ox); const T = at(y * l, oy);
+    return `left:${n(L)}px;top:${n(T)}px;width:${n(at((x + w) * c, ox) - L)}px;height:${n(at((y + h) * l, oy) - T)}px`;
   }
 
   /**

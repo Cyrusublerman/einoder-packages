@@ -102,7 +102,7 @@ export class App {
   }
 
   key(e) {
-    if (e.target.matches('input,textarea,select')) return;
+    if (e.defaultPrevented || e.target.matches('input,textarea,select')) return;
     if (e.key === 'Enter' && document.activeElement?.matches('[data-go],[data-act]')) { document.activeElement.click(); e.preventDefault(); return; }
     if (/^[1-9]$/.test(e.key) && Number(e.key) <= this.sections.length && !e.ctrlKey && !e.metaKey) { this.go(this.sections[Number(e.key) - 1].id); return; }
     this.views[this.route].key?.(e);
