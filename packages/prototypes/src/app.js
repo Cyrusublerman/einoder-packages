@@ -1,5 +1,5 @@
 /**
- * App — one page, four sections, routed on the hash (#gallery #tool #desktop #notes).
+ * App — one page, five sections, routed on the hash (#gallery #tool #desktop #parts #notes).
  * Every size comes from the CellGrid fit of the viewport; a resize recomputes everything.
  * The model is audited (WholeCellRule) and the drawn page is measured (GridCheck) on every render.
  */
@@ -104,7 +104,7 @@ export class App {
   key(e) {
     if (e.target.matches('input,textarea,select')) return;
     if (e.key === 'Enter' && document.activeElement?.matches('[data-go],[data-act]')) { document.activeElement.click(); e.preventDefault(); return; }
-    if (/^[1-4]$/.test(e.key) && !e.ctrlKey && !e.metaKey) { this.go(this.sections[Number(e.key) - 1].id); return; }
+    if (/^[1-9]$/.test(e.key) && Number(e.key) <= this.sections.length && !e.ctrlKey && !e.metaKey) { this.go(this.sections[Number(e.key) - 1].id); return; }
     this.views[this.route].key?.(e);
   }
 }

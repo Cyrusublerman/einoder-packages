@@ -7,8 +7,9 @@ import { lexicon } from '@einoder/system/lexicon.js';
 import { Sheet, esc } from './sheet.js';
 
 export const HELD = [
-  'One unit runs everything. F comes from the screen width (the frame is a whole multiple of 12 letters), and every box on all four pages is whole letters wide and whole lines tall. The footer tag measures this on your phone, not just in the model.',
+  'One unit runs everything. F comes from the screen width (the frame is a whole multiple of 12 letters), and every box on all five pages is whole letters wide and whole lines tall. The footer tag measures this on your phone, not just in the model.',
   'The lexicon covered every control the three prototypes needed: tabs, open and closed blocks, a drop-down, one-of-a-set, any-number, step buttons, status tags, undo with no confirm, autosave with no Save button.',
+  'The Parts page draws all 15 parts from the lexicon live, each on its own page from one contents page: drop-down, menu, tabs, check boxes, choices, fields, steppers, range, links and buttons, blocks, tree, pages, table, status and dialog.',
   'The text-mode desktop uses the same cuts as the web pages: windows are boxes on the letter grid, inverse title = window with focus, inverse row = cursor. That is the porting test for a Linux desktop or terminal.',
   'Letter and line are 2 to 5, so a tile of 5 letters is exactly 2 lines. Every drawing uses that tile, so the art sits on the same grid as the text.',
   'Fewest steps: every section is one press from the tabs, every work one press from the grid, and a folded series takes one more.',
@@ -37,7 +38,7 @@ export class NotesView {
 
   constructor(app) { this.app = app; }
 
-  keys() { return '1-4 Section'; }
+  keys() { return `1-${this.app.sections.length} Section`; }
 
   mount(el, ctx) { this.el = el; this.ctx = ctx; this.draw(); }
 
@@ -82,7 +83,7 @@ export class NotesView {
     for (const [k, v] of m.rows) line(`${textGrid.pad(k, 15)}${v}`);
     const tag = m.ok ? lexicon.status('ok') : m.chk ? lexicon.status('fail') : lexicon.status('busy');
     line('', { html: ` <span class="${m.ok ? 'ok' : 'fail'}">${tag}</span>${esc(textGrid.pad(m.ok ? ' Every box is whole letters' : m.chk ? ` ${m.chk.findings.length} boxes off the grid` : ' Measuring', cols - 8))}` });
-    (m.chk?.findings ?? []).slice(0, 6).forEach((f) => line(`${f.el}: ${f.bad}`, { cls: 'dim' }));
+    (m.chk?.findings ?? []).slice(0, 6).forEach((f) => line(`${f.el}: ${f.bad}`));
     if (m.chk && !m.chk.fontOk) para('The face is not 3/5 of F wide here, so text drifts off the cells. Usually the font has not loaded yet; it is measured again when it does.');
 
     head('Where it held');

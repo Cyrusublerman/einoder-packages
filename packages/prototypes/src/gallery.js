@@ -4,12 +4,13 @@
  * CellMasonryLayout; Index is CellTreeLayout. Tiles in every drawing are 5c = 2l, so the art
  * sits on the same letter grid as the text.
  */
-import { CellGridLayout, CellMasonryLayout, CellTreeLayout } from '@einoder/system/cellvariants.js';
+import { CellGridLayout, CellMasonryLayout } from '@einoder/system/cellvariants.js';
 import { lexicon } from '@einoder/system/lexicon.js';
 import { glyphs } from '@einoder/system/glyphs.js';
 import { textGrid } from '@einoder/system/textgrid.js';
 import { Sheet, esc } from './sheet.js';
 import { Art } from './art.js';
+import { TreeDrawing } from './tree.js';
 import { WORKS } from './works.js';
 
 const MODES = [['grid', 'Grid'], ['masonry', 'Masonry'], ['index', 'Index']];
@@ -26,7 +27,7 @@ export class GalleryView {
   }
 
   keys() {
-    return this.open == null ? '1-4 Section  Enter Open' : '\u2190 \u2192 Work  Esc Close';
+    return this.open == null ? `1-${this.app.sections.length} Section  Enter Open` : '\u2190 \u2192 Work  Esc Close';
   }
 
   mount(el, ctx) {
@@ -58,7 +59,7 @@ export class GalleryView {
       x += w;
     }
     const count = `${WORKS.length} works`;
-    if (cols - x >= count.length + 2) sheet.cell(cols - count.length - 2, 0, count.length + 2, 1, { cls: 'dim', text: count });
+    if (cols - x >= count.length + 2) sheet.cell(cols - count.length - 2, 0, count.length + 2, 1, { text: count });
     sheet.hline(1);
   }
 
@@ -96,23 +97,14 @@ export class GalleryView {
   }
 
   index(sheet, g, cols) {
-    const data = this.treeData();
-    const gap = CellTreeLayout.fitGap(this.app.aesthetic, g, data, cols - 2, { uppercase: false });
-    const r = new CellTreeLayout(this.app.aesthetic, { grid: g, uppercase: false, gap }).compute(data, { x: g.c, y: 2 * g.l });
-    if (r.width > (cols - 2) * g.c) sheet.cell(0, 1, cols, 1, { cls: 'fail', text: `[FAIL] Tree is ${Math.round(r.width / g.c)} cells, ${cols} fit` });
-    for (const ln of r.lines) {
-      if (ln.kind === 'tick') continue;
-      const [x1, y1, x2, y2] = [ln.x1 / g.c, ln.y1 / g.l, ln.x2 / g.c, ln.y2 / g.l];
-      if (y1 === y2) sheet.hline(y1, x1, x2); else sheet.vline(x1, y1, y2);
-    }
-    for (const b of r.boxes.slice(1)) {
-      if (b.role !== 'label') continue;
-      const x = Math.round(b.x / g.c); const y = Math.round(b.y / g.l); const w = textGrid.cells(b.text);
-      const html = esc(b.text);
-      if (b.id.startsWith('s-')) sheet.cell(x, y, w, 1, { cls: 'opt', attrs: `data-fold="${esc(b.id.slice(2))}" role="button" tabindex="0" aria-expanded="${!b.collapsed}"`, html });
-      else if (b.id.startsWith('t-')) sheet.cell(x, y, w, 1, { cls: 'lnk', attrs: `data-open="${WORKS.findIndex((it) => `t-${it.id}` === b.id)}" role="link" tabindex="0"`, html });
-      else sheet.cell(x, y, w, 1, { html });
-    }
+    new TreeDrawing(this.app.aesthetic, g).draw(sheet, this.treeData(), {
+      x: 1, y: 2, cols,
+      label: (b) => {
+        if (b.id.startsWith('s-')) return { cls: 'opt', attrs: `data-fold="${esc(b.id.slice(2))}" role="button" tabindex="0" aria-expanded="${!b.collapsed}"` };
+        if (b.id.startsWith('t-')) return { cls: 'lnk', attrs: `data-open="${WORKS.findIndex((it) => `t-${it.id}` === b.id)}" role="link" tabindex="0"` };
+        return {};
+      },
+    });
   }
 
   /** One work, full width: title, drawing, facts, then Previous / Next / Close. */
@@ -139,7 +131,7 @@ export class GalleryView {
       x += w;
     }
     const pos = `${this.open + 1}/${WORKS.length}`;
-    if (cols - x >= pos.length + 2) sheet.cell(cols - pos.length - 2, y, pos.length + 2, 1, { cls: 'dim', text: pos });
+    if (cols - x >= pos.length + 2) sheet.cell(cols - pos.length - 2, y, pos.length + 2, 1, { text: pos });
     sheet.hline(y + 1);
   }
 

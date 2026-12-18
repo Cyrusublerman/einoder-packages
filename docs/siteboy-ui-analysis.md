@@ -100,3 +100,10 @@ Module coverage: `docs/siteboy-module-map.md` — 560 modules, 181 UI; 62 covere
 - Dim underscores show only in an empty field; a filled field shows its value.
 - Tree lines keep one cell clear of labels; a folded node's `▸` replaces its arm.
 - Bold text in the text desktop uses its own class (a clash with the box class moved it off the grid).
+- Parts page (Ali asked to see contents pages and drop-downs): one contents page groups the 15 parts by what they do (Choosing, Typing, Moving around, Showing, Asking); each part has its own live page with its states one under another, a caption for each, and Previous / Next / Contents.
+- Dim kept for unavailable only: units, counts, column heads, the clock and the terminal hint are plain text now.
+- A text field takes the cells its label leaves (8 at least), like a range; before, it drew no box at all.
+- A menu's groups are split by a cut across the menu, not a row of dashes.
+- A dialog is at most 48 letters wide; the act that can't be undone is in the danger colour.
+- A table's sorted column shows ↑ or ↓ after its name; pressing it again turns the order round.
+- Pages: the current page number is inverse (it is the current page); the arrows are dim at either end.

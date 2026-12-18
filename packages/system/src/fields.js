@@ -67,7 +67,9 @@ export class FieldLayout {
     const fixed = this.parts(spec);
     const used = fixed.reduce((a, p) => a + p.cells, 0);
     const range = spec.type === 'slider' ? [{ part: 'range', cells: 0, flex: true }] : [];
-    const minRange = range.length ? 8 : 0;
+    // A part that grows (a range, a text field) keeps at least 8 cells.
+    const grows = range.length > 0 || fixed.some((p) => p.flex);
+    const minRange = grows ? 8 : 0;
     const labelInline = cols - used - minRange;
     const stacked = labelInline < this.minLabel || used + minRange > cols;
     const place = (list, line, start, width) => {
@@ -83,8 +85,8 @@ export class FieldLayout {
     };
     if (!stacked) {
       const label = { part: 'label', cells: cols - used, x: 0, line: 0 };
-      if (range.length) {
-        // Label and range share what the fixed parts leave: label gets its text (at least minLabel).
+      if (grows) {
+        // Label and the growing part share what the fixed parts leave: label gets its text (at least minLabel).
         const labelCells = Math.min(Math.max(this.minLabel, len(spec.label) + 2 * this.pad), labelInline);
         const parts = place([...range, ...fixed], 0, labelCells, cols - labelCells);
         return { stacked, lines: 1, label: { ...label, cells: labelCells }, parts };

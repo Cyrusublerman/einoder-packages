@@ -46,7 +46,7 @@ export class ControlRow {
           break;
         }
         case 'readout': cell(p, { text: fmt(value, spec), align: 'right' }); break;
-        case 'unit': cell(p, { cls: 'dim', html: esc(textGrid.pad(spec.unit, p.cells)) }); break;
+        case 'unit': cell(p, { html: esc(textGrid.pad(spec.unit, p.cells)) }); break;
         case 'decrement':
         case 'increment':
           cell(p, { cls: 'btn', attrs: `${a(p.part)} role="button" aria-label="${p.part === 'increment' ? 'More' : 'Less'} ${esc(spec.label)}"`, text: lexicon.button(glyphs.get(p.part)) });

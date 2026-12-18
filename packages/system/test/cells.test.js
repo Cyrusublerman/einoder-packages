@@ -95,6 +95,7 @@ test('FieldLayout fills the row exactly and stacks when the label gets too narro
   }
   assert.equal(f.row(specs[0], 48).parts[0].cells, 5); // "360" + one cell each side
   assert.equal(f.row(specs[0], 16).stacked, true);
+  for (const cols of [24, 48]) assert.ok(f.row(specs[6], cols).parts[0].cells >= 8, `text field has room at ${cols}`);
 });
 
 test('a three-level tree fits a phone by shrinking the rail gap', () => {

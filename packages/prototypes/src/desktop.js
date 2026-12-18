@@ -30,7 +30,7 @@ export class DesktopView {
     this.dialog = null;
     this.showSize = true;
     this.trash = [];
-    this.log = [{ t: 'Type help, or press a file.', c: 'dim' }];
+    this.log = [{ t: 'Type help, or press a file.', c: '' }];
     this.files = [
       ['readme.txt', 'Dec 18', () => 'A text-mode desktop drawn with the SiteBoy rules and nothing but a character grid. Every window, menu and mark sits on whole cells, and every line is on a cut. Inverse title: the window with focus. Inverse row: the cursor. Press a file to open it; press it again or Enter to open in the viewer. Tab moves between windows.'],
       ['lexicon.txt', 'Dec 17', () => SIGNALS.map((s) => `${textGrid.pad(s.signal, 22)} ${s.meaning}`).join('\n')],
@@ -127,7 +127,7 @@ export class DesktopView {
     const head = [['name', 'Name', nameW], ...(this.showSize ? [['size', 'Size', sizeW]] : []), ['date', 'Date', dateW]];
     let cx = x;
     for (const [k, label, cw] of head) {
-      s.put(cx, y, textGrid.pad(` ${label}${arrow(k)}`, cw), 'dim');
+      s.put(cx, y, textGrid.pad(` ${label}${arrow(k)}`, cw), '');
       s.region(cx, y, cw, 1, `sort:${k}`);
       cx += cw;
     }
@@ -187,7 +187,7 @@ export class DesktopView {
     }
     const now = new Date();
     const clock = ` ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} `;
-    if (cols - x > clock.length) s.put(cols - clock.length, 0, clock, 'dim');
+    if (cols - x > clock.length) s.put(cols - clock.length, 0, clock, '');
   }
 
   dropdown(s) {
@@ -222,7 +222,7 @@ export class DesktopView {
     const arg = args.join(' ');
     const find = (n) => this.files.find((f) => f.name === n);
     if (!verb) return;
-    this.say(`> ${cmd}`, 'dim');
+    this.say(`> ${cmd}`, '');
     switch (verb.toLowerCase()) {
       case 'help': this.say('help ls cat open sort rm undo theme grid date clear'); break;
       case 'ls': this.sorted().forEach((f) => this.say(`${textGrid.pad(f.name, 14)} ${f.body().length}B`)); break;
