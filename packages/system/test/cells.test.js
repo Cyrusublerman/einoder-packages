@@ -100,7 +100,7 @@ test('FieldLayout fills the row exactly and stacks when the label gets too narro
 test('a three-level tree fits a phone by shrinking the rail gap', () => {
   const g = new CellGrid(a).fit({ w: 410, h: 900 });
   const gap = CellTreeLayout.fitGap(a, g, TREE, g.cols, { defaultCollapsed: false });
-  assert.ok(gap < 6 && gap >= 1);
+  assert.ok(gap < 6 && gap >= 2);
   const r = new CellTreeLayout(a, { grid: g, gap, defaultCollapsed: false }).compute(TREE);
   assert.ok(r.width <= g.cols * g.c + 1e-6);
   assert.equal(audit.run(r.boxes).passed, true);

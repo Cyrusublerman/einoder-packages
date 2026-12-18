@@ -2,14 +2,13 @@
  * TextScreen — a cols × rows character buffer, the way a terminal or a text-mode desktop draws.
  * Every mark is a character, so every element is whole cells by construction. Attributes are
  * the lexicon's: inv (focus / current), b (look here), dim (unavailable), ok / fail / warn (status).
+ * Window lines are not box-drawing characters (Fira Mono's do not span a 1.5F line, so they break
+ * between rows): they are cuts on the cell edges, the same line on the cut as every other surface.
  * Regions map a pressed cell back to an action.
  */
-import { Dom, esc } from './dom.js';
-
-export const BOX = {
-  single: { h: '\u2500', v: '\u2502', tl: '\u250c', tr: '\u2510', bl: '\u2514', br: '\u2518' },
-  double: { h: '\u2550', v: '\u2551', tl: '\u2554', tr: '\u2557', bl: '\u255a', br: '\u255d' },
-};
+import { CutSet } from '@einoder/system/cuts.js';
+import { textGrid } from '@einoder/system/textgrid.js';
+import { esc } from './sheet.js';
 
 export class TextScreen {
   constructor(cols, rows) {
@@ -17,6 +16,7 @@ export class TextScreen {
     this.ch = Array.from({ length: rows }, () => new Array(cols).fill(' '));
     this.at = Array.from({ length: rows }, () => new Array(cols).fill(''));
     this.regions = [];
+    this.cuts = new CutSet();
   }
 
   put(x, y, text, cls = '') {
@@ -31,15 +31,23 @@ export class TextScreen {
     for (let j = 0; j < h; j++) this.put(x, y + j, ch.repeat(Math.max(0, w)), cls);
   }
 
-  /** A box drawn in line characters; title sits in the top edge, foot in the bottom edge. */
-  box(x, y, w, h, { double = false, title = '', foot = '', cls = '' } = {}) {
-    const s = double ? BOX.double : BOX.single;
+  /**
+   * A window: lines on the cut around it, a title row (inverse when it has focus, foot on the
+   * right) and a cut under the title. Whatever was under it, text or lines, is covered.
+   */
+  box(x, y, w, h, { title = '', foot = '', focus = false } = {}) {
+    this.panel(x, y, w, h);
+    if (!title) return;
+    const right = foot ? `${foot} ` : '';
+    const left = textGrid.pad(` ${title}`, w - [...right].length);
+    this.put(x, y, left + right, focus ? 'inv' : '');
+    this.cuts.hline(y + 1, x, x + w);
+  }
+
+  /** An opaque box with lines on the cut and nothing else (menus). */
+  panel(x, y, w, h) {
     this.fill(x, y, w, h);
-    this.put(x, y, s.tl + s.h.repeat(w - 2) + s.tr, cls);
-    for (let j = 1; j < h - 1; j++) { this.put(x, y + j, s.v, cls); this.put(x + w - 1, y + j, s.v, cls); }
-    this.put(x, y + h - 1, s.bl + s.h.repeat(w - 2) + s.br, cls);
-    if (title) this.put(x + 2, y, ` ${[...title].slice(0, w - 6).join('')} `, cls);
-    if (foot) { const f = ` ${foot} `; this.put(x + w - 2 - [...f].length, y + h - 1, f, cls); }
+    this.cuts.clear(x, y, w, h).rect(x, y, w, h);
   }
 
   region(x, y, w, h, act) { this.regions.push({ x, y, w, h, act }); }
@@ -53,14 +61,18 @@ export class TextScreen {
     return null;
   }
 
-  /** One whole-cell box per row, runs of one attribute as spans. */
-  html(g) {
-    return this.ch.map((row, y) => {
+  /** Draw onto a Sheet: one whole-cell box per row, runs of one attribute as spans, and the cuts. */
+  draw(sheet) {
+    this.ch.forEach((row, y) => {
       let out = ''; let run = ''; let cls = this.at[y][0];
       const flush = () => { if (run) out += cls ? `<span class="${cls}">${esc(run)}</span>` : esc(run); run = ''; };
       row.forEach((ch, x) => { if (this.at[y][x] !== cls) { flush(); cls = this.at[y][x]; } run += ch; });
       flush();
-      return Dom.cells(g, 0, y, this.cols, 1, { cls: 'row', html: out });
-    }).join('');
+      sheet.cell(0, y, this.cols, 1, { cls: 'row', html: out });
+    });
+    for (const q of this.cuts.segments()) {
+      if (q.x1 === q.x2) sheet.vline(q.x1, q.y1, q.y2); else sheet.hline(q.y1, q.x1, q.x2);
+    }
+    return sheet;
   }
 }

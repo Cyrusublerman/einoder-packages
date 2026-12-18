@@ -54,16 +54,16 @@ export class CellTreeLayout extends TreeLayout {
   }
 
   /**
-   * The widest rail gap (6 down to 1 cell) at which the tree fits `cols` cells; 1 if none does.
+   * The widest rail gap (6 down to 2 cells) at which the tree fits `cols` cells; 2 if none does.
    * Judgement call (18 Dec): on a phone SiteBoy's fixed 6-cell gap pushes a three-level tree
    * past 48 cells, so the gap shrinks before anything is cut.
    */
   static fitGap(aesthetic, grid, data, cols, opts = {}) {
-    for (let gap = 6; gap >= 1; gap--) {
+    for (let gap = 6; gap >= 2; gap--) {
       const w = new CellTreeLayout(aesthetic, { ...opts, grid, gap }).compute(data).width;
       if (w <= cols * grid.c + 1e-6) return gap;
     }
-    return 1;
+    return 2;
   }
 
   get f() { return this.grid.f; }
@@ -76,6 +76,15 @@ export class CellTreeLayout extends TreeLayout {
 
   compute(data, at = {}) {
     const out = super.compute(data, at);
+    // Lines keep one clear cell from every label (the text inset), and a folded node shows ▸ in
+    // its label instead of an arm and a tick.
+    const c = this.grid.c;
+    const folded = new Set(out.lines.filter((ln) => ln.kind === 'tick').map((ln) => ln.node));
+    out.lines = out.lines.filter((ln) => !folded.has(ln.node) || ln.kind === 'stub').map((ln) => {
+      if (ln.kind === 'arm') return { ...ln, x1: ln.x1 + c };
+      if (ln.kind === 'stub') return { ...ln, x2: ln.x2 - c };
+      return ln;
+    });
     const [root, ...rest] = out.boxes;
     root.cut = true;
     root.grid = { mode: 'cells', ...this.grid };

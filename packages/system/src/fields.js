@@ -8,14 +8,12 @@
  *   new FieldLayout({ minLabel: 8 }).row({ type: 'number', min: 0, max: 360, unit: 'deg' }, 48)
  *   → { stacked: false, lines: 1, parts: [{ part: 'label', cells: 24 }, { part: 'field', cells: 5 }, ...] }
  */
-import { CellGrid } from './cellgrid.js';
-
 const len = (s) => [...String(s ?? '')].length;
 const decimals = (step) => (String(step ?? 1).split('.')[1] ?? '').length;
 
 export class FieldLayout {
-  /** Width of a bracketed step button "[ + ]". */
-  static STEP = CellGrid.controlCells('+') + 2;
+  /** A bracketed step button "[ + ]" and a clear cell each side. */
+  static STEP = len('[ + ]') + 2;
 
   constructor({ minLabel = 8, pad = 1 } = {}) {
     Object.assign(this, { minLabel, pad });
@@ -48,9 +46,10 @@ export class FieldLayout {
       case 'toggle':
         return [{ part: 'mark', cells: len('[x]') + 2 * this.pad }];
       case 'choice':
-        return (spec.options ?? []).map((o, i) => ({ part: `option-${i}`, cells: len(`(*) ${o.label ?? o}`) + this.pad }));
+        // Each option keeps a cell before it; one more cell closes the row before any cut.
+        return [...(spec.options ?? []).map((o, i) => ({ part: `option-${i}`, cells: len(`(*) ${o.label ?? o}`) + this.pad })), { part: 'gap', cells: this.pad }];
       case 'button':
-        return [{ part: 'button', cells: CellGrid.controlCells(spec.label ?? '') + 2 }];
+        return [{ part: 'button', cells: len(`[ ${spec.label ?? ''} ]`) + 2 }];
       case 'color':
         return [{ part: 'field', cells: this.box(['#000000']) }];
       case 'text':

@@ -72,7 +72,7 @@ Module coverage: `docs/siteboy-module-map.md` — 560 modules, 181 UI; 62 covere
 - Steps: every destination within 2 presses from arrival; `Steps.over(tree)` lists the ones past it.
 
 ## Judgement calls, 18 Dec (prototypes: gallery, tool panel, text desktop in `packages/prototypes`)
-- Tree gap (the rail run) shrinks from 6 to 1 letters until the tree fits; past that it shows `[FAIL]` instead of scrolling sideways.
+- Tree gap (the rail run) shrinks from 6 to 2 letters until the tree fits (2 keeps a one-cell stub after the text inset); past that it shows `[FAIL]` instead of scrolling sideways.
 - Folded tree nodes show `▸`/`▾` in the label; the 45° fold tick is dropped.
 - Gallery cards have no gutters: cards share cut lines and widths come from `splitCells`, larger parts first. An odd last card spans the row.
 - Gallery images are the nearest square in whole lines; masonry heights are whole lines (2 minimum).
@@ -82,7 +82,21 @@ Module coverage: `docs/siteboy-module-map.md` — 560 modules, 181 UI; 62 covere
 - An empty input shows dim underscores: the one mark for "type here".
 - Buttons say what they do (`[ Create ]`, `[ Close × ]`), never `OK`; `[ OK ]` is kept as the success status tag.
 - Links are aqua on black (blue on black failed contrast); blue on the inverted theme.
-- Overflow in a text window shows its line count in the border (`1-8 of 20`), not a scroll bar mark.
+- Overflow in a text window shows its line count at the right of its title row (`1-8 of 20`), not a scroll bar mark.
 - Tabs sit in the row under the header; the current one is inverse.
 - `@einoder/system` is imported per module (`@einoder/system/glyphs.js`), which brought the page from 65.9 KB to 54.5 KB under the 64 KB ceiling.
 - The phone keyboard does not redraw the grid while you type in an input (height change with the same width is ignored).
+
+## Judgement calls, 18 Dec, precision pass (after Ali's phone review)
+- Lines are one layer per surface: every line is a cut in cell units, merged, and drawn once as one SVG path (`CutSet` in `@einoder/system`). Boxes no longer draw their own borders, so no line is missing or doubled where boxes meet.
+- Line weight is one device pixel per CSS pixel (round(dpr)), placed on the device-pixel grid; a line runs to the far edge of the line it meets, so every corner and T joins exactly.
+- A surface does not draw its own outer edge; the frame or the surface around it owns that line.
+- Text keeps one clear cell from every line: a box of w letters holds w−2, cut with `~`.
+- Text-mode windows are cuts on cell edges, not box-drawing glyphs (Fira Mono's glyphs break at a 1.5F line height). Focus is the inverse title row, not a double line.
+- An overlay (menu, dialog) clears the cuts beneath it.
+- The header is the title and the theme toggle only; the current section shows once, in the tabs.
+- Gallery captions are plain text; the image opens the work. Underline stays for real links (the index).
+- A range is inverse cells for the filled part and a hairline for the rest; no block-glyph stripes.
+- Dim underscores show only in an empty field; a filled field shows its value.
+- Tree lines keep one cell clear of labels; a folded node's `▸` replaces its arm.
+- Bold text in the text desktop uses its own class (a clash with the box class moved it off the grid).

@@ -6,7 +6,7 @@
 import { Aesthetic } from '@einoder/system/aesthetic.js';
 import { DesignAudit, WholeCellRule } from '@einoder/system/audit.js';
 import { lexicon } from '@einoder/system/lexicon.js';
-import { Dom, esc } from './dom.js';
+import { Sheet } from './sheet.js';
 import { Theme } from './theme.js';
 import { SiteFrame } from './frame.js';
 import { GridCheck } from './check.js';
@@ -48,33 +48,31 @@ export class App {
   render() {
     const vp = { w: document.documentElement.clientWidth, h: innerHeight };
     this.vw = vp.w;
-    const { g, boxes, content } = this.frame.compute(vp);
+    const dpr = Sheet.dpr();
+    const { g, boxes, cells, content } = this.frame.compute(vp, dpr);
     this.g = g;
     this.content = content;
     const view = this.views[this.route];
     const s = this.root.style;
     s.setProperty('--f', `${g.f}px`); s.setProperty('--c', `${g.c}px`); s.setProperty('--l', `${g.l}px`);
-    const o = { x: g.rect.x, y: g.rect.y };
-    const text = {
-      'header-title': ' EINODER / SITEBOY',
-      'header-section': ` ${view.constructor.label}`,
-    };
-    const parts = boxes.slice(1).filter((b) => !['header', 'tabs', 'footer'].includes(b.id)).map((b) => {
-      if (b.id === 'content') return Dom.scroller(b, { o, id: 'content' });
-      if (b.id === 'header-toggle') return Dom.box(b, { o, cls: 'btn', attrs: 'data-act="theme" role="button" tabindex="0" aria-label="Switch ground and ink"', html: esc(SiteFrame.TOGGLE) });
-      if (b.id.startsWith('tab-')) {
+    const sheet = new Sheet(g, { ox: g.rect.x, oy: g.rect.y, cols: g.cols });
+    for (const b of cells) {
+      const at = [b.x, b.y, b.w, b.h];
+      if (b.id === 'content') sheet.cell(...at, { edges: true, html: '<div class="scroll" id="content"></div>' });
+      else if (b.id === 'header-title') sheet.cell(...at, { edges: true, text: 'EINODER / SITEBOY' });
+      else if (b.id === 'header-toggle') sheet.cell(...at, { edges: true, cls: 'btn', attrs: 'data-act="theme" role="button" tabindex="0" aria-label="Switch ground and ink"', text: SiteFrame.TOGGLE });
+      else if (b.id.startsWith('tab-')) {
         const id = b.id.slice(4); const cur = id === this.route;
         const label = this.sections.find((x) => x.id === id).label;
-        return Dom.box(b, { o, cls: `tab${cur ? ' inv' : ''}`, attrs: `data-go="${id}" role="tab" tabindex="0" ${cur ? 'aria-current="page"' : ''}`, html: esc(` ${label}`) });
-      }
-      if (b.id === 'footer-keys') return Dom.box(b, { o, attrs: 'id="keys"', html: esc(` ${view.keys()}`) });
-      if (b.id === 'footer-check') return Dom.box(b, { o, attrs: 'id="tag" data-go="notes" role="link" tabindex="0" aria-label="Grid check"', html: ' [BUSY]' });
-      return Dom.box(b, { o, attrs: `data-id="${b.id}"`, html: esc(text[b.id] ?? '') });
-    });
-    this.root.innerHTML = `<div id="frame" class="b frame" style="${Dom.at(boxes[0])}">${parts.join('')}</div>`;
+        sheet.cell(...at, { edges: true, cls: `tab${cur ? ' inv' : ''}`, attrs: `data-go="${id}" role="tab" tabindex="0" ${cur ? 'aria-current="page"' : ''}`, text: label });
+      } else if (b.id === 'footer-keys') sheet.cell(...at, { edges: true, attrs: 'id="keys"', text: view.keys() });
+      else if (b.id === 'footer-check') sheet.cell(...at, { edges: true, attrs: 'id="tag" data-go="notes" role="link" tabindex="0" aria-label="Grid check"', text: '[BUSY]' });
+    }
+    const r = g.rect;
+    this.root.innerHTML = `<div id="frame" style="position:absolute;left:${r.x}px;top:${r.y}px;width:${g.cols * g.c}px;height:${g.rows * g.l}px">${sheet.html()}</div>`;
     this.contentEl = this.root.querySelector('#content');
     this.modelFindings = this.audit.run(boxes).findings;
-    view.mount(this.contentEl, { g, cols: content.cols, rows: content.rows });
+    view.mount(this.contentEl, { g, cols: content.cols, rows: content.rows, ox: content.ox, oy: content.oy });
     this.check();
   }
 
@@ -92,7 +90,7 @@ export class App {
     }, 30);
   }
 
-  setKeys(text) { const k = this.root.querySelector('#keys'); if (k) k.textContent = ` ${text}`; }
+  setKeys(text) { const k = this.root.querySelector('#keys'); if (k) k.textContent = Sheet.text(text, this.g.cols - SiteFrame.TAG); }
 
   go(id) { if (location.hash.slice(1) === id) this.render(); else location.hash = id; }
 

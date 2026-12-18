@@ -4,20 +4,24 @@
  */
 import { textGrid } from '@einoder/system/textgrid.js';
 import { lexicon } from '@einoder/system/lexicon.js';
-import { Dom, esc } from './dom.js';
+import { Sheet, esc } from './sheet.js';
 
 export const HELD = [
   'One unit runs everything. F comes from the screen width (the frame is a whole multiple of 12 letters), and every box on all four pages is whole letters wide and whole lines tall. The footer tag measures this on your phone, not just in the model.',
   'The lexicon covered every control the three prototypes needed: tabs, open and closed blocks, a drop-down, one-of-a-set, any-number, step buttons, status tags, undo with no confirm, autosave with no Save button.',
-  'The text-mode desktop needed no new rule. Box-drawing lines join at the line height, double line = window with focus, inverse = cursor row. That is the porting test for a Linux desktop or terminal.',
+  'The text-mode desktop uses the same cuts as the web pages: windows are boxes on the letter grid, inverse title = window with focus, inverse row = cursor. That is the porting test for a Linux desktop or terminal.',
   'Letter and line are 2 to 5, so a tile of 5 letters is exactly 2 lines. Every drawing uses that tile, so the art sits on the same grid as the text.',
   'Fewest steps: every section is one press from the tabs, every work one press from the grid, and a folded series takes one more.',
 ];
 
 export const BROKE = [
-  ['Tree too wide on a phone', 'SiteBoy\u2019s 6-letter rail gap pushes a three-level tree past 48 letters. The gap now shrinks (6 down to 1) until the tree fits, before anything is cut.'],
+  ['Lines missing or doubled', 'Each box drew its own top and left line, so edges with no owner went missing, and edges two surfaces both drew showed twice. Lines are now cuts in one layer per surface: every edge is added, shared edges merge into one, and the layer draws each once.'],
+  ['Lines blurred and uneven', 'A letter is 8.5 px wide, so lines fell between device pixels and came out soft or two pixels thick. Every cut is now snapped to whole device pixels, the same weight everywhere, and runs to the outer edge of the line it meets, so corners join with no gap.'],
+  ['Box-drawing characters break', 'Fira Mono\u2019s \u2502 and \u2551 are drawn for a tighter line than 1.5F, so window sides broke into dashes between rows. The desktop now draws its windows as cuts too, and focus is an inverse title, as the lexicon already says, not a double line.'],
+  ['Text touching lines', 'Text ran up to the cut, so a bracket or a letter sat on the line. Text now keeps one empty cell between itself and any cut; a box of w letters holds w \u2212 2.'],
+  ['Tree too wide on a phone', 'SiteBoy\u2019s 6-letter rail gap pushes a three-level tree past 48 letters. The gap now shrinks (6 down to 2) until the tree fits, before anything is cut.'],
   ['Square images', 'A square is whole letters by whole lines only when the width is a multiple of 5. Images take the nearest whole line and the art is drawn to that exact box.'],
-  ['No mark for \u201cyou can type here\u201d', 'Underline already means link and brackets mean button. Editable fields now show dim underscores after the value. This is a new lexicon row for you to confirm.'],
+  ['No mark for \u201cyou can type here\u201d', 'Underline already means link and brackets mean button. An empty field shows dim underscores; a filled one shows its value and the focus inverse when you type. This is a new lexicon row for you to confirm.'],
   ['A button called OK', '\u201c[ OK ]\u201d is also the success tag. Buttons now always name the act (Create, Cancel, Copy SVG), never OK.'],
   ['Weight ceiling broke', 'Adding the cell layouts pushed the page from 61.7 KB to 65.9 KB, past the 64 KB ceiling, because one index file made every page load every module. Pages now import only the modules they use: 54.5 KB.'],
   ['Link blue on black', 'VGA blue on black is too dark to read. Links are aqua on black and blue on white.'],
@@ -65,32 +69,31 @@ export class NotesView {
   }
 
   draw(check = true) {
-    const { g, cols } = this.ctx;
-    const out = [];
+    const { g, cols, ox, oy } = this.ctx;
+    const sheet = new Sheet(g, { ox, oy, cols });
     let y = 0;
-    const line = (text, opts = {}) => { out.push(Dom.cells(g, 0, y, cols, 1, { ...opts, html: opts.html ?? esc(textGrid.pad(text, cols)) })); y++; };
-    const para = (text, indent = 1) => textGrid.wrap(text, cols - indent - 1).forEach((ln) => line(' '.repeat(indent) + ln));
-    const head = (text) => { line('', { top: y > 0 }); line('', { html: `<b>${esc(textGrid.pad(` ${text}`, cols))}</b>` }); };
+    const line = (text, opts = {}) => { sheet.cell(0, y, cols, 1, { text, ...opts }); y++; };
+    const bold = (text) => line('', { html: `<b>${esc(Sheet.text(text, cols))}</b>` });
+    const para = (text, indent = 0) => textGrid.wrap(text, cols - 2 - indent).forEach((ln) => line(' '.repeat(indent) + ln));
+    const head = (text) => { y++; sheet.hline(y); bold(text); };
 
     const m = this.measured();
-    line('', { html: `<b>${esc(' Measured on this device')}</b>` });
-    for (const [k, v] of m.rows) line(` ${textGrid.pad(k, 15)}${v}`);
+    bold('Measured on this device');
+    for (const [k, v] of m.rows) line(`${textGrid.pad(k, 15)}${v}`);
     const tag = m.ok ? lexicon.status('ok') : m.chk ? lexicon.status('fail') : lexicon.status('busy');
-    line('', { html: ` <span class="${m.ok ? 'ok' : 'fail'}">${tag}</span>${esc(m.ok ? ' Every box is whole letters' : m.chk ? ` ${m.chk.findings.length} boxes off the grid` : ' Measuring')}` });
-    (m.chk?.findings ?? []).slice(0, 6).forEach((f) => line(` ${textGrid.pad(`${f.el}: ${f.bad}`, cols - 2)}`, { cls: 'dim' }));
+    line('', { html: ` <span class="${m.ok ? 'ok' : 'fail'}">${tag}</span>${esc(textGrid.pad(m.ok ? ' Every box is whole letters' : m.chk ? ` ${m.chk.findings.length} boxes off the grid` : ' Measuring', cols - 8))}` });
+    (m.chk?.findings ?? []).slice(0, 6).forEach((f) => line(`${f.el}: ${f.bad}`, { cls: 'dim' }));
     if (m.chk && !m.chk.fontOk) para('The face is not 3/5 of F wide here, so text drifts off the cells. Usually the font has not loaded yet; it is measured again when it does.');
 
     head('Where it held');
-    HELD.forEach((h) => { para(h); line(''); });
+    HELD.forEach((h, i) => { if (i) y++; para(h); });
     head('Where it broke, and the call I made');
-    BROKE.forEach(([t, d], i) => {
-      out.push(Dom.cells(g, 0, y, cols, 1, { html: `<b>${esc(textGrid.pad(` ${String(i + 1).padStart(2)} ${t}`, cols))}</b>` })); y++;
-      para(d, 4); line('');
-    });
+    BROKE.forEach(([t, d], i) => { if (i) y++; bold(`${String(i + 1).padStart(2)} ${t}`); para(d, 3); });
     head('For your review');
-    para('Three new lexicon rows came out of this build: dim underscores = you can type here; a line count in a border = more text than fits; buttons always name the act. Each is one table row, so any can be changed.');
-    line('');
-    this.el.innerHTML = out.join('');
+    para('New lexicon rows from this build: dim underscores = an empty field to type in; a line count in a title = more text than fits; buttons always name the act; text keeps a cell clear of every line. Each is one table row, so any can be changed.');
+    y++;
+    sheet.bottom = Math.max(sheet.bottom, y);
+    this.el.innerHTML = `<div style="position:relative;height:${sheet.height}px">${sheet.html({ inner: true })}</div>`;
     if (check) this.app.check();
   }
 }

@@ -18,3 +18,4 @@ export { SITEBOY_MODULES, mapModule } from './siteboy-map.js';
 export { CellTreeLayout, CellGridLayout, CellMasonryLayout, splitCells } from './cellvariants.js';
 export { TextGrid, textGrid } from './textgrid.js';
 export { FieldLayout, fieldLayout } from './fields.js';
+export { CutSet } from './cuts.js';

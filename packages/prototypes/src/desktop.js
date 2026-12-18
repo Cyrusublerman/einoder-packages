@@ -1,7 +1,7 @@
 /**
  * DesktopView — a text-mode desktop: menu bar, tiled windows (no overlap: space is divided),
  * a file list, a viewer and a terminal, all drawn as characters on a TextScreen.
- * Double line = the window with focus; inverse = the row the cursor is on; ▸ ▾ menus;
+ * Inverse title = the window with focus; inverse row = the cursor; ▸ ▾ menus;
  * ↑ ↓ the sorted column; dim = unavailable; [ OK ] [FAIL] in the terminal.
  * This is the porting test (Pt rules): the same lexicon with nothing but a character grid.
  */
@@ -10,7 +10,7 @@ import { glyphs } from '@einoder/system/glyphs.js';
 import { textGrid } from '@einoder/system/textgrid.js';
 import { Rng } from './art.js';
 import { TextScreen } from './screen.js';
-import { Dom, esc } from './dom.js';
+import { Sheet, esc } from './sheet.js';
 
 const WIN = ['files', 'view', 'term'];
 const TITLE = { files: 'Files', view: 'Viewer', term: 'Terminal' };
@@ -32,7 +32,7 @@ export class DesktopView {
     this.trash = [];
     this.log = [{ t: 'Type help, or press a file.', c: 'dim' }];
     this.files = [
-      ['readme.txt', 'Dec 18', () => 'A text-mode desktop drawn with the SiteBoy rules and nothing but a character grid. Every window, menu and mark is a character, so everything is whole cells. Double line: the window with focus. Inverse: the row the cursor is on. Press a file to open it; press it again or Enter to open in the viewer. Tab moves between windows.'],
+      ['readme.txt', 'Dec 18', () => 'A text-mode desktop drawn with the SiteBoy rules and nothing but a character grid. Every window, menu and mark sits on whole cells, and every line is on a cut. Inverse title: the window with focus. Inverse row: the cursor. Press a file to open it; press it again or Enter to open in the viewer. Tab moves between windows.'],
       ['lexicon.txt', 'Dec 17', () => SIGNALS.map((s) => `${textGrid.pad(s.signal, 22)} ${s.meaning}`).join('\n')],
       ['grid.txt', 'Dec 18', () => { const g = this.ctx.g; return `F     ${g.f.toFixed(3)} px\nc     ${g.c.toFixed(3)} px (3/5 F)\nl     ${g.l.toFixed(3)} px (3/2 F)\ncols  ${g.cols} (a multiple of 12)\nrows  ${g.rows}\nThis screen ${this.ctx.cols} x ${this.ctx.rows} cells.`; }],
       ['arcs.art', 'Dec 12', () => this.art('\u2571\u2572', 1911)],
@@ -85,22 +85,22 @@ export class DesktopView {
     const s = new TextScreen(cols, rows);
     const L = this.layout(cols, rows);
     this.L = L;
-    this.inner = { view: L.view[2] - 4 };
+    this.inner = { view: L.view[2] - 2 };
     for (const id of WIN) this.window(s, id, ...L[id]);
     this.menubar(s, cols);
     if (this.menu) this.dropdown(s);
     if (this.dialog) this.dialogBox(s, cols, rows);
     this.screen = s;
     const [tx, ty, tw, th] = L.term;
-    const inputs = [];
+    const sheet = s.draw(new Sheet(g, { ox: this.ctx.ox, oy: this.ctx.oy, cols }));
     if (this.dialog) {
       const d = this.dialog.at;
-      inputs.push(Dom.cells(g, d.x, d.y, d.w, 1, { cls: 'inp', html: `<input id="dlg-in" aria-label="Note name" value="${esc(this.dialog.name)}" autocomplete="off">` }));
+      sheet.cell(d.x, d.y, d.w, 1, { cls: 'inp', html: `<input id="dlg-in" aria-label="Note name" value="${esc(this.dialog.name)}" autocomplete="off">` });
     } else {
-      inputs.push(Dom.cells(g, tx + 3, ty + th - 2, tw - 4, 1, { cls: 'inp', html: '<input id="term-in" aria-label="Command" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">' }));
+      sheet.cell(tx + 3, ty + th - 1, tw - 4, 1, { cls: 'inp', html: '<input id="term-in" aria-label="Command" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">' });
     }
     const had = document.activeElement?.id;
-    this.el.innerHTML = `<div class="b scr" style="left:0;top:0;width:${cols * g.c}px;height:${rows * g.l}px" data-id="screen">${s.html(g)}</div>${inputs.join('')}`;
+    this.el.innerHTML = `<div class="scr" data-id="screen" style="position:absolute;left:0;top:0;width:${cols * g.c}px;height:${rows * g.l}px">${sheet.html({ inner: true })}</div>`;
     if (had === 'term-in' || had === 'dlg-in') this.el.querySelector(this.dialog ? '#dlg-in' : '#term-in')?.focus();
     this.app.setKeys(this.keys());
     this.app.check();
@@ -111,18 +111,18 @@ export class DesktopView {
     let title = TITLE[id]; let foot = '';
     if (id === 'view') {
       const f = this.files.find((v) => v.name === this.open);
-      this.viewLines = f ? textGrid.wrap(f.body(), w - 4) : ['No file open.'];
-      this.top = Math.max(0, Math.min(this.top, this.viewLines.length - (h - 2)));
+      this.viewLines = f ? textGrid.wrap(f.body(), w - 2) : ['No file open.'];
+      this.top = Math.max(0, Math.min(this.top, this.viewLines.length - (h - 1)));
       title = `${title}: ${this.open}`;
-      if (this.viewLines.length > h - 2) foot = `${this.top + 1}-${Math.min(this.viewLines.length, this.top + h - 2)} of ${this.viewLines.length}`;
+      if (this.viewLines.length > h - 1) foot = `${this.top + 1}-${Math.min(this.viewLines.length, this.top + h - 1)} of ${this.viewLines.length}`;
     }
-    s.box(x, y, w, h, { double: on, title, foot });
+    s.box(x, y, w, h, { focus: on, title, foot });
     s.region(x, y, w, h, `focus:${id}`);
-    ({ files: this.drawFiles, view: this.drawView, term: this.drawTerm })[id].call(this, s, x + 1, y + 1, w - 2, h - 2, on);
+    ({ files: this.drawFiles, view: this.drawView, term: this.drawTerm })[id].call(this, s, x, y + 1, w, h - 1, on);
   }
 
   drawFiles(s, x, y, w, h, on) {
-    const sizeW = this.showSize ? 6 : 0; const dateW = 7; const nameW = w - sizeW - dateW;
+    const sizeW = this.showSize ? 6 : 0; const dateW = 8; const nameW = w - sizeW - dateW;
     const arrow = (k) => (this.sort.key === k ? ` ${lexicon.sort(this.sort.asc)}` : '');
     const head = [['name', 'Name', nameW], ...(this.showSize ? [['size', 'Size', sizeW]] : []), ['date', 'Date', dateW]];
     let cx = x;
@@ -137,8 +137,8 @@ export class DesktopView {
     list.slice(first, first + h - 1).forEach((f, i) => {
       const n = first + i;
       const sz = f.body().length;
-      const row = textGrid.pad(` ${f.name}`, nameW) + (this.showSize ? textGrid.pad(sz > 999 ? `${(sz / 1024).toFixed(1)}K` : `${sz}B`, sizeW - 1, 'right') + ' ' : '') + textGrid.pad(` ${f.date}`, dateW);
-      s.put(x, y + 1 + i, row, n === this.cursor && on ? 'inv' : (f.name === this.open ? 'b' : ''));
+      const row = textGrid.pad(` ${f.name}`, nameW) + (this.showSize ? textGrid.pad(sz > 999 ? `${(sz / 1024).toFixed(1)}K` : `${sz}B`, sizeW - 1, 'right') + ' ' : '') + textGrid.pad(` ${f.date} `, dateW);
+      s.put(x, y + 1 + i, row, n === this.cursor && on ? 'inv' : (f.name === this.open ? 'bold' : ''));
       s.region(x, y + 1 + i, w, 1, `file:${n}`);
     });
   }
@@ -175,6 +175,7 @@ export class DesktopView {
 
   menubar(s, cols) {
     s.fill(0, 0, cols, 1);
+    s.cuts.hline(1, 0, cols);
     let x = 0;
     this.menuX = {};
     for (const name of Object.keys(this.menus())) {
@@ -194,10 +195,10 @@ export class DesktopView {
     const w = Math.max(...items.map((i) => [...i.label].length)) + 4;
     const x = this.menuX[this.menu];
     s.region(0, 1, s.cols, s.rows - 1, 'close-menu');
-    s.box(x, 1, w, items.length + 2);
+    s.panel(x, 1, w, items.length);
     items.forEach((it, i) => {
-      s.put(x + 1, 2 + i, textGrid.pad(` ${it.label}`, w - 2), it.dim ? 'dim' : i === this.mcur ? 'inv' : '');
-      s.region(x + 1, 2 + i, w - 2, 1, it.dim ? 'noop' : `item:${i}`);
+      s.put(x, 1 + i, textGrid.pad(` ${it.label}`, w), it.dim ? 'dim' : i === this.mcur ? 'inv' : '');
+      s.region(x, 1 + i, w, 1, it.dim ? 'noop' : `item:${i}`);
     });
   }
 
@@ -205,7 +206,7 @@ export class DesktopView {
     const w = Math.min(cols - 2, 34); const h = 6;
     const x = Math.floor((cols - w) / 2); const y = Math.max(1, Math.floor((rows - h) / 2));
     s.region(0, 0, cols, rows, 'noop');
-    s.box(x, y, w, h, { double: true, title: `New note${glyphs.get('more')}` });
+    s.box(x, y, w, h, { focus: true, title: `New note${glyphs.get('more')}` });
     s.put(x + 2, y + 2, 'Name');
     s.put(x + 8, y + 2, '_'.repeat(w - 10), 'dim');
     this.dialog.at = { x: x + 8, y: y + 2, w: w - 10 };

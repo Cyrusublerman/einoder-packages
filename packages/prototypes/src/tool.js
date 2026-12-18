@@ -9,7 +9,7 @@ import { lexicon } from '@einoder/system/lexicon.js';
 import { glyphs } from '@einoder/system/glyphs.js';
 import { textGrid } from '@einoder/system/textgrid.js';
 import { splitCells } from '@einoder/system/cellvariants.js';
-import { Dom, esc } from './dom.js';
+import { Sheet, esc } from './sheet.js';
 import { Art } from './art.js';
 import { ControlRow } from './controls.js';
 
@@ -97,61 +97,63 @@ export class ToolView {
 
   /** PCS: the drawing, then a toolbar row (actions and status). */
   drawSurface() {
-    const { g } = this.ctx; const p = this.pcs;
+    const { g, ox, oy } = this.ctx; const p = this.pcs;
     const sw = p.cols * g.c; const sh = (p.rows - 1) * g.l;
     const t0 = performance.now();
     const svg = Art.svg({ kind: this.state.kind, seed: this.state.seed, w: sw, h: sh, cell: this.state.scale * 5 * g.c, density: this.state.density, weight: this.state.weight * Math.max(1, g.f / 10), square: this.state.square });
     const ms = performance.now() - t0;
     const tilesX = Math.ceil(sw / (this.state.scale * 5 * g.c)); const tilesY = Math.ceil(sh / (this.state.scale * 5 * g.c));
     Object.assign(this.state, { tiles: tilesX * tilesY, kb: svg.length / 1024, ms });
-    const actions = this.schema.toolbar.actions;
-    const labels = actions.map((a) => lexicon.button(a.label));
-    const widths = labels.map((l) => textGrid.cells(l) + 1);
-    const used = widths.reduce((a, b) => a + b, 0);
-    let x = p.x;
-    const parts = [Dom.cells(g, p.x, p.y, p.cols, p.rows - 1, { side: p.x > 0, cls: 'art', attrs: 'data-id="surface"', html: svg })];
-    actions.forEach((a, i) => {
+    const sheet = new Sheet(g, { ox: ox + p.x * g.c, oy: oy + p.y * g.l, cols: p.cols });
+    sheet.cell(0, 0, p.cols, p.rows - 1, { cls: 'art', attrs: 'data-id="surface"', html: svg, edges: { bottom: true, left: p.x > 0 } });
+    let x = 0;
+    const y = p.rows - 1;
+    for (const a of this.schema.toolbar.actions) {
       const off = (a.id === 'undo' && this.at === 0) || (a.id === 'redo' && this.at === this.history.length - 1);
-      parts.push(Dom.cells(g, x, p.y + p.rows - 1, widths[i], 1, { top: true, side: x > 0, cls: `btn${off ? ' dim' : ''}`, attrs: `data-tool="${a.id}" role="button" tabindex="0" ${off ? 'aria-disabled="true"' : ''}`, html: esc(` ${labels[i]}`) }));
-      x += widths[i];
-    });
-    if (p.cols > used) {
-      const [tag, ...rest] = this.status.split(' ');
-      const kind = tag === '[FAIL]' ? 'fail' : 'ok';
-      const text = textGrid.pad(` ${this.status}`, p.cols - used);
-      parts.push(Dom.cells(g, x, p.y + p.rows - 1, p.cols - used, 1, { top: true, side: true, html: `<span class="${kind}">${esc(text.slice(0, 7))}</span>${esc(text.slice(7))}` }));
-      void rest;
+      const label = lexicon.button(a.label);
+      const w = textGrid.cells(label) + (x === 0 ? 2 : 1);
+      sheet.cell(x, y, w, 1, { cls: `btn${off ? ' dim' : ''}`, attrs: `data-tool="${a.id}" role="button" tabindex="0" ${off ? 'aria-disabled="true"' : ''}`, html: esc(`${x === 0 ? ' ' : ''}${label}`) });
+      x += w;
     }
-    this.el.querySelector('#pcs').innerHTML = parts.join('');
+    if (p.cols - x >= 9) {
+      const [tag] = this.status.split(' ');
+      const text = Sheet.text(this.status, p.cols - x);
+      sheet.cell(x, y, p.cols - x, 1, { html: `<span class="${tag === '[FAIL]' ? 'fail' : 'ok'}">${esc(text.slice(0, 7))}</span>${esc(text.slice(7))}` });
+    }
+    if (p.x > 0) sheet.vline(0, 0, p.rows); else sheet.hline(p.rows);
+    const el = this.el.querySelector('#pcs');
+    el.style.cssText = `position:absolute;left:${p.x * g.c}px;top:${p.y * g.l}px`;
+    el.innerHTML = sheet.html({ inner: p.x === 0 });
   }
 
   /** Sidebar: a tab row, then the open tab's blocks in a scrolling panel. */
   drawPanel() {
-    const { g } = this.ctx; const s = this.side;
+    const { g, ox, oy } = this.ctx; const s = this.side;
     const tabs = this.schema.tabs;
-    const tw = splitCells(s.cols, tabs.length);
-    let x = s.x;
-    const head = tabs.map((t, i) => {
+    const head = new Sheet(g, { ox: ox + s.x * g.c, oy: oy + s.y * g.l, cols: s.cols });
+    let x = 0;
+    splitCells(s.cols, tabs.length).forEach((w, i) => {
       const cur = i === this.tab;
-      const h = Dom.cells(g, x, s.y, tw[i], 1, { top: s.y > 0, side: x > 0, cls: `tab${cur ? ' inv' : ''}`, attrs: `data-tab="${i}" role="tab" tabindex="0" aria-selected="${cur}"`, html: esc(` ${t.label}`) });
-      x += tw[i];
-      return h;
-    }).join('');
+      head.cell(x, 0, w, 1, { edges: { right: x + w < s.cols, bottom: true }, cls: `tab${cur ? ' inv' : ''}`, attrs: `data-tab="${i}" role="tab" tabindex="0" aria-selected="${cur}"`, text: tabs[i].label });
+      x += w;
+    });
+    const body = new Sheet(g, { ox: ox + s.x * g.c, oy: oy + (s.y + 1) * g.l, cols: s.cols });
     let y = 0;
-    const body = [];
     for (const b of tabs[this.tab].blocks) {
       const closed = this.closed.has(b.id);
-      body.push(Dom.cells(g, 0, y, s.cols, 1, { top: y > 0, cls: 'opt', attrs: `data-block="${b.id}" role="button" tabindex="0" aria-expanded="${!closed}"`, html: esc(` ${lexicon.disclosure(!closed)} ${b.title}`) }));
+      if (y > 0) body.hline(y);
+      body.cell(0, y, s.cols, 1, { cls: 'opt', attrs: `data-block="${b.id}" role="button" tabindex="0" aria-expanded="${!closed}"`, text: `${lexicon.disclosure(!closed)} ${b.title}` });
       y++;
       if (closed) continue;
-      b.controls.forEach((c, i) => {
-        const open = this.openSelect === c.key;
-        body.push(this.row.html(c, this.state[c.key], g, { y0: y, cols: s.cols, open, first: i === 0 }));
-        y += this.row.lines(c, s.cols, open);
-      });
+      for (const c of b.controls) y += this.row.draw(body, c, this.state[c.key], { y0: y, cols: s.cols, open: this.openSelect === c.key });
     }
+    if (y > 0) body.hline(y);
+    const side = this.el.querySelector('#side');
     const panelRows = s.rows - 1;
-    this.el.querySelector('#side').innerHTML = head + Dom.scroller({ x: s.x * g.c, y: (s.y + 1) * g.l, w: s.cols * g.c, h: panelRows * g.l, borders: { top: 1, left: s.x > 0 ? 1 : 0 } }, { id: 'panel', html: `<div style="position:relative;height:${Math.max(y, 1) * g.l}px">${body.join('')}</div>` });
+    const keep = side.querySelector('#panel')?.scrollTop ?? 0;
+    side.style.cssText = `position:absolute;left:${s.x * g.c}px;top:${s.y * g.l}px;width:${s.cols * g.c}px;height:${s.rows * g.l}px`;
+    side.innerHTML = `${head.html({ inner: true })}<div class="b" style="left:0;top:${g.l}px;width:${s.cols * g.c}px;height:${panelRows * g.l}px"><div class="scroll" id="panel"><div style="position:relative;height:${body.height}px">${body.html({ inner: true })}</div></div></div>`;
+    side.querySelector('#panel').scrollTop = keep;
     this.app.check();
   }
 

@@ -16,12 +16,16 @@ test('density draws fewer marks', () => {
   assert.ok(marks(0.3) < marks(1));
 });
 
-test('text screen boxes keep every row the full width', () => {
-  const s = new TextScreen(20, 6);
-  s.box(0, 0, 20, 6, { title: 'Files', foot: '1-4 of 9' });
+test('text screen windows are cuts on the cell edges, and an overlay hides what is under it', () => {
+  const s = new TextScreen(20, 8);
+  s.box(0, 0, 20, 8, { title: 'Files', foot: '1-4 of 9', focus: true });
   for (const row of s.ch) assert.equal(row.length, 20);
-  assert.equal(s.ch[0].join(''), '┌─ Files ──────────┐');
-  assert.ok(s.ch[5].join('').includes(' 1-4 of 9 '));
+  assert.equal(s.ch[0].join('').trimEnd(), ' Files     1-4 of 9');
+  assert.equal(s.at[0][0], 'inv');
+  assert.ok(s.ch.flat().every((ch) => !'\u2500\u2502\u250c\u2510'.includes(ch)), 'no box-drawing glyphs');
+  s.panel(4, 2, 6, 3);
+  const segs = s.cuts.segments();
+  assert.ok(!segs.some((q) => q.y1 === q.y2 && q.y1 > 2 && q.y1 < 5 && q.x1 < 10 && q.x2 > 4), 'nothing crosses the overlay');
 });
 
 test('text screen hits the region drawn last', () => {
