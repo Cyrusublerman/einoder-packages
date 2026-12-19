@@ -65,9 +65,9 @@ const dialog = {
 };
 
 const MSG = {
-  info: ['Export finished', 'Eight works were saved to Works/Export.', [['OK']]],
-  warn: ['Space is low', 'Only 6 MB is left. Large drawings may not save.', [['Free space\u2026'], ['OK']]],
-  fail: ['Could not save', 'arcs.art was not saved: the disk is full. Your drawing is still open.', [['OK']]],
+  info: ['Export finished', 'Eight works were saved to Works/Export.', [['Close']]],
+  warn: ['Space is low', 'Only 6 MB is left. Large drawings may not save.', [['Free space\u2026'], ['Close']]],
+  fail: ['Could not save', 'arcs.art was not saved: the disk is full. Your drawing is still open.', [['Close']]],
 };
 
 const message = {
@@ -77,7 +77,7 @@ const message = {
     const [title, words, btns] = MSG[kind];
     DialogDrawing.draw(p, title, (q) => q.status(lexicon.status(kind, words)), btns.map(([b]) => [b, live ? pa('ok', b) : '', '']), { w: Math.min(p.cols - 2, 40) });
   },
-  states: Object.keys(MSG).map((kind) => [MSG[kind][0], kind === 'info' ? 'Tells one thing and waits for OK. Its tag says what kind.' : kind === 'warn' ? 'A caution may offer the fix beside OK.' : 'A failure says what failed and what is safe.', (p) => message.draw(p, kind)]),
+  states: Object.keys(MSG).map((kind) => [MSG[kind][0], kind === 'info' ? 'Tells one thing and waits for Close. Its tag says what kind.' : kind === 'warn' ? 'A caution may offer the fix beside Close.' : 'A failure says what failed and what is safe.', (p) => message.draw(p, kind)]),
   live(p, k, s) {
     k.buttons(Object.keys(MSG).map((kind) => [MSG[kind][0], {}, pa('show', kind)]));
     if (s.open) { p.y++; message.draw(p, s.open, true); }
@@ -185,9 +185,9 @@ const about = {
       q.rule();
       for (const [a, b] of [['Built', '18 Dec 2026'], ['Font', 'Fira Mono'], ['Size', '58 KB']]) q.cell(0, q.y++, q.cols, 1, { text: Kit.split(a, b, q.cols).trim() });
       q.cell(0, q.y, q.cols, 1, { html: ` <span class="lnk">einoder.net</span>` }); q.y++;
-    }, [['Copy details', live ? pa('copy') : ''], ['OK', live ? pa('ok') : '']], { w: Math.min(p.cols - 2, 36) });
+    }, [['Copy details', live ? pa('copy') : ''], ['Close', live ? pa('ok') : '']], { w: Math.min(p.cols - 2, 36) });
   },
-  states: [['Open', 'Name and version first, what it is in a line, the facts as label and value, then OK.', (p) => about.draw(p)]],
+  states: [['Open', 'Name and version first, what it is in a line, the facts as label and value, then Close.', (p) => about.draw(p)]],
   live(p, k, s) {
     if (s.open) about.draw(p, true); else k.buttons([['About SiteBoy', {}, pa('show')]]);
     if (s.said) { p.y++; p.status(s.said); }
