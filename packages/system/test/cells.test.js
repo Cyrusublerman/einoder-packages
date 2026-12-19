@@ -106,3 +106,15 @@ test('a three-level tree fits a phone by shrinking the rail gap', () => {
   assert.ok(r.width <= g.cols * g.c + 1e-6);
   assert.equal(audit.run(r.boxes).passed, true);
 });
+
+test('grid.fMin keeps F at 16 or more so one line is a 24 px target (rule I7)', () => {
+  const b = a.with({ grid: { fMin: 16 } });
+  for (const w of [318, 358, 388, 410, 766, 1278, 1918]) {
+    const g = new CellGrid(b).fit({ w, h: 800 });
+    assert.equal(g.cols % 12, 0);
+    assert.ok(g.f >= 16 - 1e-9, `${w}: F ${g.f}`);
+    assert.ok(g.l >= 24 - 1e-9, `${w}: line ${g.l}`);
+    assert.ok(Math.abs(g.cols * g.c - w) < 1e-9);
+  }
+  assert.throws(() => a.with({ grid: { fMin: -1 } }));
+});

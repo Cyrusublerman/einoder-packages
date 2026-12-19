@@ -7,7 +7,7 @@
 import { glyphs as defaultGlyphs } from './glyphs.js';
 
 export const SIGNALS = Object.freeze([
-  { signal: 'inverse', meaning: 'focus or the current page', css: ':focus-visible, [aria-current]' },
+  { signal: 'inverse', meaning: 'focus or the current page (a focused box shows an inverse title row)', css: ':focus-visible, [aria-current]' },
   { signal: 'bold', meaning: 'look here' },
   { signal: 'underline + link colour', meaning: 'goes elsewhere (link)' },
   { signal: '[ Label ]', meaning: 'acts here (button)' },
@@ -17,7 +17,6 @@ export const SIGNALS = Object.freeze([
   { signal: 'ok colour + [ OK ]', meaning: 'success or running' },
   { signal: '[INFO]', meaning: 'information' },
   { signal: '[BUSY] + count', meaning: 'working' },
-  { signal: 'double line', meaning: 'container with focus' },
   { signal: 'single line', meaning: 'one object or group' },
   { signal: '[x] [ ] [-]', meaning: 'chosen, not chosen, mixed (any number)' },
   { signal: '(*) ( )', meaning: 'chosen, not chosen (one of a set)' },

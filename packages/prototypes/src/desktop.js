@@ -208,7 +208,7 @@ export class DesktopView {
     s.region(0, 0, cols, rows, 'noop');
     s.box(x, y, w, h, { focus: true, title: `New note${glyphs.get('more')}` });
     s.put(x + 2, y + 2, 'Name');
-    s.put(x + 8, y + 2, '_'.repeat(w - 10), 'dim');
+    s.put(x + 8, y + 2, '_'.repeat(w - 10), '');
     this.dialog.at = { x: x + 8, y: y + 2, w: w - 10 };
     const create = lexicon.button('Create'); const cancel = lexicon.button('Cancel');
     s.put(x + 2, y + 4, create); s.region(x + 2, y + 4, create.length, 1, 'dlg:create');

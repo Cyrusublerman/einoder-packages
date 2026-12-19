@@ -16,7 +16,7 @@ const fields = {
     { type: 'text', key: 'title', label: 'Title', value: 'Arcs 01' },
   ],
   states: [
-    ['Empty', 'Dim underscores mark the room to type in.', (p, k) => k.field('Title', '')],
+    ['Empty', 'Underscores mark the room to type in.', (p, k) => k.field('Title', '')],
     ['Filled', 'The value, with a cell clear of each edge.', (p, k) => k.field('Title', 'Arcs 01')],
     ['Focus', 'Inverse while you type in it.', (p, k) => k.field('Title', 'Arcs 01', { focus: true })],
     ['Too long', 'Text cut to fit ends in ~; all of it shows while you type.', (p, k) => k.field('Title', 'Arcs 01, the first of the long series drawn in 2019')],
@@ -51,7 +51,7 @@ class AreaDrawing {
     p.cell(0, p.y, p.cols, 1, { cls: st.disabled ? 'dim' : '', text: label });
     p.y++;
     const w = p.cols - 2; const lines = textGrid.wrap(value, w - 2);
-    const shown = value ? lines.slice(0, rows).map((ln) => esc(textGrid.pad(ln, w - 2))) : [`<span class="dim">${'_'.repeat(w - 2)}</span>`];
+    const shown = value ? lines.slice(0, rows).map((ln) => esc(textGrid.pad(ln, w - 2))) : [esc('_'.repeat(w - 2))];
     const el = input && !st.disabled ? `<textarea data-in="${esc(input)}" aria-label="${esc(label)}" spellcheck="false">${esc(value)}</textarea>` : '';
     p.cell(1, p.y, w, rows, { cls: `fld area ${Kit.cls(st)}`, html: `${shown.map((ln) => ` ${ln}`).join('\n')}${el}` });
     p.s.cuts.rect(p.x + 1, p.y, w, rows);

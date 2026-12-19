@@ -22,7 +22,7 @@ export const BROKE = [
   ['Text touching lines', 'Text ran up to the cut, so a bracket or a letter sat on the line. Text now keeps one empty cell between itself and any cut; a box of w letters holds w \u2212 2.'],
   ['Tree too wide on a phone', 'SiteBoy\u2019s 6-letter rail gap pushes a three-level tree past 48 letters. The gap now shrinks (6 down to 2) until the tree fits, before anything is cut.'],
   ['Square images', 'A square is whole letters by whole lines only when the width is a multiple of 5. Images take the nearest whole line and the art is drawn to that exact box.'],
-  ['No mark for \u201cyou can type here\u201d', 'Underline already means link and brackets mean button. An empty field shows dim underscores; a filled one shows its value and the focus inverse when you type. This is a new lexicon row for you to confirm.'],
+  ['No mark for \u201cyou can type here\u201d', 'Underline already means link and brackets mean button. An empty field shows a run of underscores in ink (dim stays for unavailable); a filled one shows its value and the focus inverse when you type. This is a new lexicon row for you to confirm.'],
   ['A button called OK', '\u201c[ OK ]\u201d is also the success tag. Buttons now always name the act (Create, Cancel, Copy SVG), never OK.'],
   ['Weight ceiling broke', 'Adding the cell layouts pushed the page from 61.7 KB to 65.9 KB, past the 64 KB ceiling, because one index file made every page load every module. Pages now import only the modules they use: 54.5 KB.'],
   ['Link blue on black', 'VGA blue on black is too dark to read. Links are aqua on black and blue on white.'],
@@ -91,7 +91,7 @@ export class NotesView {
     head('Where it broke, and the call I made');
     BROKE.forEach(([t, d], i) => { if (i) y++; bold(`${String(i + 1).padStart(2)} ${t}`); para(d, 3); });
     head('For your review');
-    para('New lexicon rows from this build: dim underscores = an empty field to type in; a line count in a title = more text than fits; buttons always name the act; text keeps a cell clear of every line. Each is one table row, so any can be changed.');
+    para('New lexicon rows from this build: a run of underscores = an empty field to type in; a line count in a title = more text than fits; buttons always name the act; text keeps a cell clear of every line. Each is one table row, so any can be changed.');
     y++;
     sheet.bottom = Math.max(sheet.bottom, y);
     this.el.innerHTML = `<div style="position:relative;height:${sheet.height}px">${sheet.html({ inner: true })}</div>`;

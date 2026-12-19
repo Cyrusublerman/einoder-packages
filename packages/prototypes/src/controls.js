@@ -1,7 +1,7 @@
 /**
  * ControlRow — draws one schema control on the letter grid from FieldLayout parts.
  * Every form is a lexicon form: [ - ] [ + ] act here, (*) ( ) one of a set, [x] [ ] any number,
- * ▸ ▾ closed / open, a run of dim "_" marks an empty field you can type in.
+ * ▸ ▾ closed / open, a run of "_" in ink marks an empty field you can type in.
  * A range fills whole cells in ink; the rest is a hairline, so it is whole cells at any value.
  */
 import { lexicon } from '@einoder/system/lexicon.js';
@@ -41,7 +41,7 @@ export class ControlRow {
           const blank = room - [...shown].length;
           const mark = shown ? ' '.repeat(blank) : '_'.repeat(blank);
           const align = spec.type === 'text' ? 'left' : 'right';
-          const face = align === 'right' ? `<span class="dim">${mark}</span>${esc(shown)}` : `${esc(shown)}<span class="dim">${mark}</span>`;
+          const face = align === 'right' ? `${mark}${esc(shown)}` : `${esc(shown)}${mark}`;
           cell(p, { cls: 'fld', html: ` ${face} <input data-key="${k}" inputmode="${spec.type === 'text' ? 'text' : 'decimal'}" aria-label="${esc(spec.label)}" value="${esc(v)}" class="${align}">` });
           break;
         }

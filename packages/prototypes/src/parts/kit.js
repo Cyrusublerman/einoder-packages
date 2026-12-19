@@ -50,7 +50,8 @@ export class Kit {
   labelWidth(label) { return Math.min(Math.max(textGrid.cells(label) + 2, 8), Math.floor(this.cols / 3)); }
 
   /**
-   * A one-line field: label, then the value with the inset. Empty: dim underscores. With `input`,
+   * A one-line field: label, then the value with the inset. Empty: a run of underscores in ink (the blank to fill;
+   * dim stays for unavailable, and no prompt text sits in a field). With `input`,
    * a real text input named by it lies over the drawn value and shows its own text while focused.
    */
   field(label, value, st = {}, { input = null, x = 0, w = this.cols - x, type = 'text', mask = false, hint = '' } = {}) {
@@ -59,7 +60,7 @@ export class Kit {
     const fw = w - lw; const room = fw - 2;
     const v = String(value ?? '');
     const shown = mask ? '*'.repeat(textGrid.cells(v)) : v;
-    const face = shown ? esc(textGrid.pad(shown, room)) : `<span class="dim">${esc(hint ? textGrid.pad(hint, room) : '_'.repeat(room))}</span>`;
+    const face = shown ? esc(textGrid.pad(shown, room)) : esc('_'.repeat(room));
     const el = input && !st.disabled
       ? `<input data-in="${esc(input)}" type="${mask ? 'password' : type}" class="left" value="${esc(v)}" aria-label="${esc(label || input)}" autocomplete="off" spellcheck="false">`
       : '';

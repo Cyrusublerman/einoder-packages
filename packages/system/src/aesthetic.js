@@ -39,7 +39,9 @@ const SITEBOY = Object.freeze({
   snap: 'none',
   // 'cells' (judgement call, 17 Dec): F is derived so the frame is a whole number of letters wide,
   // lines sit on the cuts and every box is whole cells by whole lines. 'px': SiteBoy geometry, unrounded.
-  grid: { mode: 'cells', module: 12 },                              // 'half' = subheader title width (live site), or a number of F
+  // fMin (judgement call, 19 Dec): rule I7, F ≥ 16 px on pointer and touch screens so a line is ≥ 24 px.
+  // Off (null) until the home tree has a narrow form: a three-level tree needs 43 letters, a phone at F 16 has 36.
+  grid: { mode: 'cells', module: 12, fMin: null },                              // 'half' = subheader title width (live site), or a number of F
 });
 
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -107,6 +109,7 @@ export class Aesthetic {
     if (!['B', 'S'].includes(p.margin.mode)) out.push('margin.mode must be B or S');
     if (!['none', 'siteboy'].includes(p.snap)) out.push('snap must be none or siteboy');
     if (!['cells', 'px'].includes(p.grid.mode)) out.push('grid.mode must be cells or px');
+    if (p.grid.fMin != null && !(p.grid.fMin > 0)) out.push('grid.fMin must be positive or null');
     if (!(Number.isInteger(p.grid.module) && p.grid.module > 0 && p.grid.module % 4 === 0)) out.push('grid.module must be a positive multiple of 4');
     return out;
   }

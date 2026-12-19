@@ -263,14 +263,14 @@ const palette = {
     });
   },
   states: [
-    ['Empty', 'Every command, the first under the cursor.', (p, k) => { k.field('', '', {}, { hint: 'Type a command' }); k.list(palette.rows('', p.cols - 2, 0).slice(0, 3), { more: COMMANDS.length - 3 }); }],
+    ['Empty', 'Every command, the first under the cursor.', (p, k) => { k.field('Command', '', {}); k.list(palette.rows('', p.cols - 2, 0).slice(0, 3), { more: COMMANDS.length - 3 }); }],
     ['Typed', 'Only matches stay. Bold marks the letters that matched.', (p, k) => { k.field('', 'sa', { focus: true }); k.list(palette.rows('sa', p.cols - 2, 0)); }],
     ['Unavailable', 'A command that can\u2019t run now is dim, in its place.', (p, k) => k.list(palette.rows('pr', p.cols - 2, -1))],
     ['No match', 'Says so, and how to see them all.', (p, k) => { k.field('', 'zz', {}); p.status(tag.info('No command has "zz". Clear it to see all.')); }],
   ],
   tryit: 'Type, move with Up and Down, run with Enter or a press.',
   live(p, k, s) {
-    k.field('', s.q, {}, { input: 'q', hint: 'Type a command' });
+    k.field('Command', s.q, {}, { input: 'q' });
     const rows = palette.rows(s.q, p.cols - 2, s.at, true);
     if (rows.length) k.list(rows); else p.status(tag.info(`No command has "${s.q}". Clear it to see all.`));
     p.status(s.said);
