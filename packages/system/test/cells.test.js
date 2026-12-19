@@ -109,7 +109,7 @@ test('a three-level tree fits a phone by shrinking the rail gap', () => {
 
 test('grid.fMin keeps F at 16 or more so one line is a 24 px target (rule I7)', () => {
   const b = a.with({ grid: { fMin: 16 } });
-  for (const w of [318, 358, 388, 410, 766, 1278, 1918]) {
+  for (const w of [358, 388, 410, 766, 1278, 1918]) {
     const g = new CellGrid(b).fit({ w, h: 800 });
     assert.equal(g.cols % 12, 0);
     assert.ok(g.f >= 16 - 1e-9, `${w}: F ${g.f}`);
@@ -117,4 +117,12 @@ test('grid.fMin keeps F at 16 or more so one line is a 24 px target (rule I7)', 
     assert.ok(Math.abs(g.cols * g.c - w) < 1e-9);
   }
   assert.throws(() => a.with({ grid: { fMin: -1 } }));
+});
+
+test('grid.minCols keeps every layout at 36 columns or more (rule M13), F giving way first', () => {
+  const g = new CellGrid(a.with({ grid: { fMin: 16, minCols: 36 } })).fit({ w: 318, h: 568 });
+  assert.equal(g.cols, 36);
+  assert.ok(g.f < 16 && Math.abs(g.cols * g.c - 318) < 1e-9);
+  assert.equal(new CellGrid(a.with({ grid: { fMin: 16, minCols: 36 } })).fit({ w: 358, h: 800 }).cols, 36);
+  assert.throws(() => a.with({ grid: { minCols: 30 } }));
 });

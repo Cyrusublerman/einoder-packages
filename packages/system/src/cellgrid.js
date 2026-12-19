@@ -6,6 +6,7 @@
  *   cols = the multiple of `module` nearest to width/(charWidth·F0); F = width/(charWidth·cols).
  *   With grid.fMin (pointer and touch screens, rule I7): cols = the largest multiple of `module`
  *   that keeps F ≥ fMin, so one line (1.5F) is at least 24 px, the WCAG 2.5.8 target size.
+ *   With grid.minCols (rule M13): never fewer columns than that, even if F drops under fMin.
  *   rows = floor(height/l); the leftover height is split equally above and below the frame.
  *
  * module 12 splits into 2, 3, 4, 6 and 12 equal whole-cell parts.
@@ -21,9 +22,10 @@ export class CellGrid {
   fit({ w, h }) {
     const { f: f0, font, grid } = this.params;
     const m = grid.module;
+    const least = Math.max(m, grid.minCols ?? m);
     const cols = grid.fMin
-      ? Math.max(m, Math.floor(w / (font.charWidth * grid.fMin) / m) * m)
-      : Math.max(m, Math.round(w / (font.charWidth * f0) / m) * m);
+      ? Math.max(least, Math.floor(w / (font.charWidth * grid.fMin) / m) * m)
+      : Math.max(least, Math.round(w / (font.charWidth * f0) / m) * m);
     const f = w / (font.charWidth * cols);
     const c = font.charWidth * f;
     const l = font.lineHeight * f;

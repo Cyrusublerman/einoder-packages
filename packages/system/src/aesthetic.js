@@ -41,7 +41,8 @@ const SITEBOY = Object.freeze({
   // lines sit on the cuts and every box is whole cells by whole lines. 'px': SiteBoy geometry, unrounded.
   // fMin (judgement call, 19 Dec): rule I7, F ≥ 16 px on pointer and touch screens so a line is ≥ 24 px.
   // On (Ali, 19 Dec: the home tree need not fit; it scrolls freely). null where the device sets F.
-  grid: { mode: 'cells', module: 12, fMin: 16 },                              // 'half' = subheader title width (live site), or a number of F
+  // minCols (judgement call, 19 Dec): rule M13, never fewer than 36 columns; under 346 px F drops below 16.
+  grid: { mode: 'cells', module: 12, fMin: 16, minCols: 36 },                              // 'half' = subheader title width (live site), or a number of F
 });
 
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -110,6 +111,7 @@ export class Aesthetic {
     if (!['none', 'siteboy'].includes(p.snap)) out.push('snap must be none or siteboy');
     if (!['cells', 'px'].includes(p.grid.mode)) out.push('grid.mode must be cells or px');
     if (p.grid.fMin != null && !(p.grid.fMin > 0)) out.push('grid.fMin must be positive or null');
+    if (p.grid.minCols != null && !(Number.isInteger(p.grid.minCols) && p.grid.minCols % p.grid.module === 0)) out.push('grid.minCols must be a multiple of grid.module or null');
     if (!(Number.isInteger(p.grid.module) && p.grid.module > 0 && p.grid.module % 4 === 0)) out.push('grid.module must be a positive multiple of 4');
     return out;
   }

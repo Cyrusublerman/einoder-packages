@@ -111,8 +111,9 @@ test('cell grid: F is derived so the frame is whole letters wide, lines sit on t
     const g = boxes[0].grid;
     assert.equal(g.cols % 12, 0, `${w}: ${g.cols} columns`);
     assert.ok(Math.abs(g.c * g.cols - box(boxes, 'frame').w) < 1e-9);
-    // F is at least 16 px (rule I7), so one line is a 24 px target.
-    assert.ok(g.f >= a.params.grid.fMin - 1e-9 && g.l >= 24 - 1e-9, `${w}: F ${g.f}`);
+    // F is at least 16 px (rule I7), so one line is a 24 px target, unless 36 columns (M13) need less.
+    assert.ok(g.cols >= 36, `${w}: ${g.cols} columns`);
+    if (g.cols > 36) assert.ok(g.f >= a.params.grid.fMin - 1e-9 && g.l >= 24 - 1e-9, `${w}: F ${g.f}`);
     // Line to line, children tile the parent exactly; content is the box minus one line.
     const title = box(boxes, 'header-title');
     assert.equal(title.w, (g.cols / 2) * g.c);
