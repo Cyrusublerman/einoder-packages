@@ -8,10 +8,11 @@ export class GridCheck {
    * Every surface (the frame, the page, a pan box) and every box on it snaps to device pixels, half a
    * device pixel at most each time. So an edge may sit half a device pixel from its exact cell line for
    * each surface it is drawn on, and a size may differ by one device pixel; anything more is off the grid.
+   * The browser lays out in 1/64 px steps, so each surface may add 1/64 px to that.
    */
   constructor(dpr = globalThis.devicePixelRatio || 1) { this.dpr = dpr; this.size = 1 / dpr + 0.01; }
 
-  edge(depth) { return (0.5 * (depth + 1)) / this.dpr + 0.01; }
+  edge(depth) { return (depth + 1) * (0.5 / this.dpr + 1 / 64); }
 
   /** Width of one letter of the page font, in cells. */
   font(g) {

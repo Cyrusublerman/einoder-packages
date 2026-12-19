@@ -36,3 +36,25 @@ test('text screen hits the region drawn last', () => {
   assert.equal(s.hit(0, 0), 'back');
   assert.equal(s.hit(10, 0), null);
 });
+
+test('page navigation: tabs in one row where every label fits, else one row that opens to a list (LA111, CT167, NA077)', async () => {
+  const { SiteFrame } = await import('../src/frame.js');
+  const { Aesthetic } = await import('@einoder/system/aesthetic.js');
+  const secs = ['Gallery', 'Tool', 'Desktop', 'Parts', 'Notes'].map((label) => ({ id: label.toLowerCase(), label }));
+  const f = new SiteFrame(Aesthetic.siteboy(), secs);
+  const rows = (vp) => f.compute(vp).cells.filter((b) => b.id.startsWith('tab-') || b.id === 'nav-toggle');
+  const wide = rows({ w: 1280, h: 800 });
+  assert.equal(wide.length, 5);
+  assert.ok(wide.every((b) => b.y === wide[0].y), 'one row of tabs');
+  assert.ok(wide.every((b) => secs.find((x) => `tab-${x.id}` === b.id).label.length + 2 <= b.w), 'no label cut');
+  f.navOpen = false;
+  const narrow = rows({ w: 360, h: 740 });
+  assert.deepEqual(narrow.map((b) => b.id), ['nav-toggle']);
+  f.navOpen = true;
+  const open = rows({ w: 360, h: 740 });
+  assert.equal(open.length, 6);
+  assert.equal(new Set(open.map((b) => b.y)).size, 6, 'one page a row');
+  const closedContent = (f.navOpen = false, f.compute({ w: 360, h: 740 }).content.rows);
+  f.navOpen = true;
+  assert.equal(f.compute({ w: 360, h: 740 }).content.rows, closedContent - 5);
+});

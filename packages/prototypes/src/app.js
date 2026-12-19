@@ -63,10 +63,15 @@ export class App {
       if (b.id === 'content') sheet.cell(...at, { edges: true, html: '<div class="scroll" id="content"></div>' });
       else if (b.id === 'header-title') sheet.cell(...at, { edges: true, text: 'EINODER / SITEBOY' });
       else if (b.id === 'header-toggle') sheet.cell(...at, { edges: true, cls: 'btn', attrs: 'data-act="theme" role="button" tabindex="0" aria-label="Switch ground and ink"', text: SiteFrame.TOGGLE });
-      else if (b.id.startsWith('tab-')) {
+      else if (b.id === 'nav-toggle') {
+        const open = !!this.frame.navOpen;
+        const label = open ? 'Pages' : this.sections.find((x) => x.id === this.route).label;
+        sheet.cell(...at, { edges: true, cls: 'opt', attrs: `data-act="nav" role="button" tabindex="0" aria-expanded="${open}"`, text: `${lexicon.disclosure(open)} ${label}` });
+      } else if (b.id.startsWith('tab-')) {
         const id = b.id.slice(4); const cur = id === this.route;
         const label = this.sections.find((x) => x.id === id).label;
-        sheet.cell(...at, { edges: true, cls: `tab${cur ? ' inv' : ''}`, attrs: `data-go="${id}" role="tab" tabindex="0" ${cur ? 'aria-current="page"' : ''}`, text: label });
+        const listed = b.w === this.g.cols; // a row of the page list, indented under ▾ Pages
+        sheet.cell(...at, { edges: true, cls: `tab${cur ? ' inv' : ''}`, attrs: `data-go="${id}" role="${listed ? 'link' : 'tab'}" tabindex="0" ${cur ? 'aria-current="page"' : ''}`, text: listed ? `  ${label}` : label });
       } else if (b.id === 'footer-keys') sheet.cell(...at, { edges: true, attrs: 'id="keys"', text: view.keys() });
       else if (b.id === 'footer-check') sheet.cell(...at, { edges: true, attrs: 'id="tag" data-go="notes" role="link" tabindex="0" aria-label="Grid check"', text: '[BUSY]' });
     }
@@ -94,17 +99,28 @@ export class App {
 
   setKeys(text) { const k = this.root.querySelector('#keys'); if (k) k.textContent = Sheet.text(text, this.g.cols - SiteFrame.TAG); }
 
-  go(id) { if (location.hash.slice(1) === id) this.render(); else location.hash = id; }
+  go(id) {
+    this.frame.navOpen = false;
+    if (location.hash.slice(1) === id) this.render(); else location.hash = id;
+  }
+
+  toggleNav() {
+    this.frame.navOpen = !this.frame.navOpen;
+    this.render();
+    this.root.querySelector('[data-act="nav"]')?.focus();
+  }
 
   click(e) {
     const t = e.target.closest('[data-go],[data-act]');
     if (!t) return;
     if (t.dataset.act === 'theme') { this.theme.toggle(); return; }
+    if (t.dataset.act === 'nav') { this.toggleNav(); return; }
     if (t.dataset.go) this.go(t.dataset.go);
   }
 
   key(e) {
     if (e.defaultPrevented || e.target.matches('input,textarea,select')) return;
+    if (e.key === 'Escape' && this.frame.navOpen) { this.toggleNav(); e.preventDefault(); return; }
     if (e.key === 'Enter' && document.activeElement?.matches('[data-go],[data-act]')) { document.activeElement.click(); e.preventDefault(); return; }
     if (/^[1-9]$/.test(e.key) && Number(e.key) <= this.sections.length && !e.ctrlKey && !e.metaKey) { this.go(this.sections[Number(e.key) - 1].id); return; }
     this.views[this.route].key?.(e);
