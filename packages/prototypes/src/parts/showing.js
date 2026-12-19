@@ -320,11 +320,20 @@ const progress = {
 const statusbar = {
   id: 'statusbar', title: 'Status line', group: 'Showing', aka: ['Status bar', 'Status line', 'Tooltip line'],
   init: () => ({ said: null }),
+  // Where the words and the place don't fit one line, the place drops; words longer than the line
+  // take a second line (LA049 allows two), never a cut (LA027).
   line(p, left, right = 'Line 3, col 12') {
     p.rule();
-    const rw = textGrid.cells(right) + 2;
-    p.cell(0, p.y, p.cols - rw, 1, left.includes('<') ? { html: left } : { text: left.trim() });
-    p.cell(p.cols - rw, p.y, rw, 1, { text: right });
+    const words = left.includes('<') ? null : left.trim();
+    const need = words == null ? textGrid.cells(left.replace(/<[^>]*>/g, '').trim()) : textGrid.cells(words);
+    const rw = right && need + 2 + textGrid.cells(right) + 2 <= p.cols ? textGrid.cells(right) + 2 : 0;
+    if (words == null) p.cell(0, p.y, p.cols - rw, 1, { html: left });
+    else {
+      const lines = textGrid.wrap(words, p.cols - rw - 2).slice(0, 2);
+      lines.forEach((ln, i) => p.cell(0, p.y + i, p.cols - (i ? 0 : rw), 1, { text: ln }));
+      if (lines.length > 1) p.y += lines.length - 1;
+    }
+    if (rw) p.cell(p.cols - rw, p.y, rw, 1, { text: right });
     p.y++;
   },
   states: [

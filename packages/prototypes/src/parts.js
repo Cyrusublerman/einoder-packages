@@ -113,7 +113,7 @@ export class PartsView {
   /** Row 0: the page name and a count on the right, a cut under it. */
   head(p, left, right) {
     p.cell(0, 0, p.cols, 1, { html: left });
-    if (p.cols >= textGrid.cells(right) + 12) p.cell(p.cols - textGrid.cells(right) - 2, 0, textGrid.cells(right) + 2, 1, { text: right });
+    if (right != null && p.cols >= textGrid.cells(right) + 12) p.cell(p.cols - textGrid.cells(right) - 2, 0, textGrid.cells(right) + 2, 1, { text: right });
     p.y = 1;
   }
 
@@ -187,8 +187,9 @@ export class PartsView {
 
   page(p, part) {
     const pos = `${this.at + 1} of ${PARTS.length}`;
-    const room = p.cols - (textGrid.cells(pos) + 2) - textGrid.cells(' Contents / ') - 1;
-    this.head(p, ` <span class="lnk" data-pa="home" data-pv="" role="link" tabindex="0">Contents</span> / ${esc(lexicon.fit(part.title, room))}`, pos);
+    // The count drops when the title would not fit beside it; the title is never cut (LA027).
+    const fits = textGrid.cells(` Contents / ${part.title}`) + 1 + textGrid.cells(pos) + 2 <= p.cols;
+    this.head(p, ` <span class="lnk" data-pa="home" data-pv="" role="link" tabindex="0">Contents</span> / ${esc(part.title)}`, fits ? pos : null);
     const kit = new Kit(p);
     part.states.forEach(([name, caption, draw], i) => {
       p.rule();

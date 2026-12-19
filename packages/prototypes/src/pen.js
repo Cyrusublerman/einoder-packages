@@ -42,12 +42,18 @@ export class Pen {
     return this;
   }
 
-  /** A status line: the tag in its colour, then the words. */
+  /**
+   * A status line: the tag in its colour, then the words. Words that don't fit wrap under the words,
+   * never cut (LA027): a tag is 6 cells and a space.
+   */
   status(text) {
     const tag = text.slice(0, 6);
     const cls = TAGS[tag];
-    const rest = esc(textGrid.pad(text.slice(6), this.cols - 8));
-    return this.line(cls == null ? esc(Sheet.text(text, this.cols).slice(1)) : `<span class="${cls}">${esc(tag)}</span>${rest}`);
+    if (cls == null) return this.text(text);
+    const [first = '', ...more] = textGrid.wrap(text.slice(6).trim(), this.cols - 9);
+    this.line(`<span class="${cls}">${esc(tag)}</span>${esc(` ${first}`)}`);
+    for (const ln of more) this.line(esc(`${' '.repeat(7)}${ln}`));
+    return this;
   }
 
   /**

@@ -72,7 +72,7 @@ export class App {
         const label = this.sections.find((x) => x.id === id).label;
         const listed = b.w === this.g.cols; // a row of the page list, indented under ▾ Pages
         sheet.cell(...at, { edges: true, cls: `tab${cur ? ' inv' : ''}`, attrs: `data-go="${id}" role="${listed ? 'link' : 'tab'}" tabindex="0" ${cur ? 'aria-current="page"' : ''}`, text: listed ? `  ${label}` : label });
-      } else if (b.id === 'footer-keys') sheet.cell(...at, { edges: true, attrs: 'id="keys"', text: view.keys() });
+      } else if (b.id === 'footer-keys') sheet.cell(...at, { edges: true, attrs: 'id="keys"', text: this.fitKeys(view.keys(), b.w) });
       else if (b.id === 'footer-check') sheet.cell(...at, { edges: true, attrs: 'id="tag" data-go="notes" role="link" tabindex="0" aria-label="Grid check"', text: '[BUSY]' });
     }
     const r = g.rect;
@@ -97,7 +97,16 @@ export class App {
     }, 30);
   }
 
-  setKeys(text) { const k = this.root.querySelector('#keys'); if (k) k.textContent = Sheet.text(text, this.g.cols - SiteFrame.TAG); }
+  setKeys(text) { const k = this.root.querySelector('#keys'); if (k) k.textContent = Sheet.text(this.fitKeys(text, this.g.cols - SiteFrame.TAG), this.g.cols - SiteFrame.TAG); }
+
+  /** The key hints that fit whole in a strip of `cells`; the rest drop, last first (LA111), never cut (LA027). */
+  fitKeys(text, cells) {
+    const room = cells - 2;
+    const hints = String(text).split(/ {2,}/);
+    let out = hints[0];
+    for (const h of hints.slice(1)) { if ([...`${out}  ${h}`].length > room) break; out = `${out}  ${h}`; }
+    return out;
+  }
 
   go(id) {
     this.frame.navOpen = false;

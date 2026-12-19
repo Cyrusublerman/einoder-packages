@@ -15,9 +15,13 @@ const notice = (p, kind, words, { button = null, live = '' } = {}) => {
   const t = lexicon.status(kind);
   const face = button ? lexicon.button(button) : '';
   const bw = button ? textGrid.cells(face) + 2 : 0;
-  p.cell(0, p.y, p.cols - bw, 1, { html: ` <span class="${TAGS[kind]}">${esc(t)}</span>${esc(textGrid.pad(` ${words}`, p.cols - bw - 8))}` });
+  // Words that don't fit beside the tag and the act wrap under the words, never cut (LA027).
+  const [first = '', ...more] = textGrid.wrap(words, p.cols - bw - 9);
+  const rest = more.length ? textGrid.wrap(more.join(' '), p.cols - 9) : [];
+  p.cell(0, p.y, p.cols - bw, 1, { html: ` <span class="${TAGS[kind]}">${esc(t)}</span>${esc(` ${first}`)}` });
   if (button) p.cell(p.cols - bw, p.y, bw, 1, { cls: 'btn', attrs: live, html: esc(` ${face} `) });
   p.y++;
+  for (const ln of rest) p.cell(0, p.y++, p.cols, 1, { text: `${' '.repeat(7)}${ln}` });
 };
 
 const notices = {

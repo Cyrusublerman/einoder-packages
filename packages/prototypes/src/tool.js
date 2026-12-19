@@ -115,9 +115,11 @@ export class ToolView {
       sheet.cell(x, y, w, 1, { cls: `btn${off ? ' dim' : ''}`, attrs: `data-tool="${a.id}" role="button" tabindex="0" ${off ? 'aria-disabled="true"' : ''}`, html: esc(`${x === 0 ? ' ' : ''}${label}`) });
       x += w;
     }
-    if (p.cols - x >= 9) {
+    // The status beside the buttons: whole, or its tag alone where the words don't fit (never cut, LA027).
+    if (p.cols - x >= 8) {
       const [tag] = this.status.split(' ');
-      const text = Sheet.text(this.status, p.cols - x);
+      const whole = textGrid.cells(this.status) + 2 <= p.cols - x;
+      const text = Sheet.text(whole ? this.status : this.status.slice(0, 6), p.cols - x);
       sheet.cell(x, y, p.cols - x, 1, { html: `<span class="${tag === '[FAIL]' ? 'fail' : 'ok'}">${esc(text.slice(0, 7))}</span>${esc(text.slice(7))}` });
     }
     if (p.x > 0) sheet.vline(0, 0, p.rows); else sheet.hline(p.rows);
