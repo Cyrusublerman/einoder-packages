@@ -155,12 +155,13 @@ const treeData = (folded) => ({
 const tree = {
   id: 'tree', title: 'Tree', group: 'Moving around', aka: ['Tree', 'Tree view', 'Outline'],
   init: () => ({ folded: new Set(['About']), said: tag.info('Nothing pressed yet') }),
-  draw(p, view, folded, label = () => ({})) {
-    p.y = new TreeDrawing(view.app.aesthetic, view.ctx.g).draw(p.s, treeData(folded), { x: p.x + 1, y: p.y, cols: p.cols, label });
+  draw(p, view, folded, label = () => ({}), cols = p.cols) {
+    p.y = new TreeDrawing(view.app.aesthetic, view.ctx.g).draw(p.s, treeData(folded), { x: p.x + 1, y: p.y, cols, label });
   },
   states: [
     ['Open and closed', 'Lines run on the cuts, a cell clear of each label. \u25be open, \u25b8 closed.', (p, k, view) => tree.draw(p, view, new Set(['About', 'Notes']))],
     ['Focus', 'The label under the keys is inverse.', (p, k, view) => tree.draw(p, view, new Set(['About', 'Notes']), (b) => (b.id === 'l-Tool' ? { cls: 'inv' } : {}))],
+    ['Wider than its room', 'It keeps its gap and pans inside its own box: drag, swipe, or \u2190 \u2192 in focus. The count says which columns show.', (p, k, view) => tree.draw(p, view, new Set(), () => ({}), Math.min(p.cols - 2, 16))],
   ],
   tryit: 'Press \u25be or \u25b8 to fold; a leaf is a link.',
   live(p, k, s, view) {
