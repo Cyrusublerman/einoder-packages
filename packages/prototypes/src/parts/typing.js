@@ -65,7 +65,7 @@ const area = {
   init: () => ({ v: 'Drawn on a cell grid with one line weight.' }),
   MAX: 120,
   states: [
-    ['Empty', 'A box of lines; dim underscores on the first.', (p) => AreaDrawing.draw(p, 'Notes', '')],
+    ['Empty', 'A box of lines; underscores on the first.', (p) => AreaDrawing.draw(p, 'Notes', '')],
     ['Filled', 'Words wrap at the box, a cell clear of each side.', (p) => AreaDrawing.draw(p, 'Notes', 'Drawn on a cell grid with one line weight, Fira Mono, black ground.')],
     ['Focus', 'Inverse while you type.', (p) => AreaDrawing.draw(p, 'Notes', 'Drawn on a cell grid.', { focus: true })],
     ['Unavailable', 'Dim.', (p) => AreaDrawing.draw(p, 'Notes', 'Drawn on a cell grid.', { disabled: true })],
