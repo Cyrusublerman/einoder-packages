@@ -21,7 +21,7 @@ const fields = {
     ['Focus', 'Inverse while you type in it.', (p, k) => k.field('Title', 'Arcs 01', { focus: true })],
     ['Too long', 'Text cut to fit ends in ~; all of it shows while you type.', (p, k) => k.field('Title', 'Arcs 01, the first of the long series drawn in 2019')],
     ['Unavailable', 'Dim, label and value.', (p, k) => k.field('Title', 'Arcs 01', { disabled: true })],
-    ['Error', 'The value in the error colour, and why under it.', (p, k) => { k.field('Title', 'Arcs/01', { error: true }); p.status(tag.fail('A title can\u2019t have /')); }],
+    ['Error', 'The value in the error colour, and why under it.', (p, k) => { k.field('Title', 'Arcs/01', { error: true }); p.status(tag.error('A title can\u2019t have /')); }],
   ],
   live(p) { p.control('title-empty'); p.control('title'); },
 };
@@ -34,12 +34,12 @@ const password = {
     ['Shown', '[ Hide ] puts the stars back. The button says what it does.', (p, k) => { k.field('Password', 'secret12'); k.buttons([['Hide']]); }],
     ['Focus', 'Inverse while you type.', (p, k) => k.field('Password', 'secret12', { focus: true }, { mask: true })],
     ['Caps Lock', 'A caution while Caps Lock is on.', (p, k) => { k.field('Password', 'SECRET', {}, { mask: true }); p.status(tag.warn('Caps Lock is on')); }],
-    ['Error', 'Why it can\u2019t be used.', (p, k) => { k.field('Password', 'abc', { error: true }, { mask: true }); p.status(tag.fail('Use 8 letters or more')); }],
+    ['Error', 'Why it can\u2019t be used.', (p, k) => { k.field('Password', 'abc', { error: true }, { mask: true }); p.status(tag.error('Use 8 letters or more')); }],
   ],
   live(p, k, s) {
     k.field('Password', s.v, {}, { input: 'pw', mask: !s.shown });
     k.buttons([[s.shown ? 'Hide' : 'Show', {}, pa('show')]]);
-    p.status(!s.v ? tag.info('Use 8 letters or more') : s.v.length < 8 ? tag.fail(`Use 8 letters or more (${s.v.length} now)`) : tag.ok('Long enough'));
+    p.status(!s.v ? tag.info('Use 8 letters or more') : s.v.length < 8 ? tag.error(`Use 8 letters or more (${s.v.length} now)`) : tag.ok('Long enough'));
   },
   input(s, name, v) { s.v = v; },
   act(s, a) { if (a === 'show') s.shown = !s.shown; },
@@ -69,12 +69,12 @@ const area = {
     ['Filled', 'Words wrap at the box, a cell clear of each side.', (p) => AreaDrawing.draw(p, 'Notes', 'Drawn on a cell grid with one line weight, Fira Mono, black ground.')],
     ['Focus', 'Inverse while you type.', (p) => AreaDrawing.draw(p, 'Notes', 'Drawn on a cell grid.', { focus: true })],
     ['Unavailable', 'Dim.', (p) => AreaDrawing.draw(p, 'Notes', 'Drawn on a cell grid.', { disabled: true })],
-    ['Too long', 'The count turns to an error past the limit.', (p) => { AreaDrawing.draw(p, 'Notes', 'Drawn on a cell grid.', { error: true }); p.status(tag.fail('140 of 120 letters: take 20 out')); }],
+    ['Too long', 'The count turns to an error past the limit.', (p) => { AreaDrawing.draw(p, 'Notes', 'Drawn on a cell grid.', { error: true }); p.status(tag.error('140 of 120 letters: take 20 out')); }],
   ],
   live(p, k, s) {
     AreaDrawing.draw(p, 'Notes', s.v, {}, { rows: 4, input: 'notes' });
     const n = [...s.v].length;
-    p.status(n > area.MAX ? tag.fail(`${n} of ${area.MAX} letters: take ${n - area.MAX} out`) : tag.info(`${n} of ${area.MAX} letters`));
+    p.status(n > area.MAX ? tag.error(`${n} of ${area.MAX} letters: take ${n - area.MAX} out`) : tag.info(`${n} of ${area.MAX} letters`));
   },
   input(s, name, v) { s.v = v; },
 };
@@ -102,11 +102,11 @@ const steppers = {
     ['At the end', 'The button that would pass the end is unavailable.', (p) => NumberDrawing.draw(p, 'Tile', 8, {}, { unit: '\u00d75c', min: 1, max: 8 })],
     ['Focus', 'The number is inverse while you type; Up and Down step it.', (p) => NumberDrawing.draw(p, 'Tile', 4, { focus: true }, { unit: '\u00d75c', min: 1, max: 8 })],
     ['Unavailable', 'Number and buttons dim together.', (p) => NumberDrawing.draw(p, 'Tile', 4, { disabled: true }, { unit: '\u00d75c', min: 1, max: 8 })],
-    ['Error', 'A typed number out of range is said under it.', (p) => { NumberDrawing.draw(p, 'Tile', 12, { error: true }, { unit: '\u00d75c', min: 1, max: 8 }); p.status(tag.fail('Tile is 1 to 8')); }],
+    ['Error', 'A typed number out of range is said under it.', (p) => { NumberDrawing.draw(p, 'Tile', 12, { error: true }, { unit: '\u00d75c', min: 1, max: 8 }); p.status(tag.error('Tile is 1 to 8')); }],
   ],
   live(p, k, s) {
     NumberDrawing.draw(p, 'Tile', s.text ?? s.v, { error: s.text != null }, { unit: '\u00d75c', min: 1, max: 8, live: { name: 'tile' } });
-    p.status(s.text != null ? tag.fail('Tile is 1 to 8') : tag.ok(`Tile ${s.v}, width ${s.v * 5} letters`));
+    p.status(s.text != null ? tag.error('Tile is 1 to 8') : tag.ok(`Tile ${s.v}, width ${s.v * 5} letters`));
   },
   input(s, name, v) { const n = Number(v); if (Number.isInteger(n) && n >= 1 && n <= 8) { s.v = n; s.text = null; } else s.text = v; },
   act(s, a, v) { if (a === 'step') { s.v = Math.min(8, Math.max(1, s.v + Number(v))); s.text = null; } },
@@ -193,10 +193,10 @@ const form = {
   draw(p, k, s, live) {
     const errs = s.tried ? form.check(s) : {};
     const n = Object.keys(errs).length;
-    if (n) p.status(tag.fail(`${n} ${n === 1 ? 'field needs' : 'fields need'} a fix`));
+    if (n) p.status(tag.error(`${n} ${n === 1 ? 'field needs' : 'fields need'} a fix`));
     for (const [key, label] of [['name', 'Name'], ['email', 'Email'], ['year', 'Year']]) {
       k.field(label, s[key], { error: Boolean(errs[key]) }, { input: live ? key : null });
-      if (errs[key]) p.status(tag.fail(errs[key]));
+      if (errs[key]) p.status(tag.error(errs[key]));
     }
     k.buttons([['Send', {}, live ? pa('send') : '']]);
     if (s.sent) p.status(tag.ok('Sent'));
@@ -247,7 +247,7 @@ const file = {
     ['Open', 'The folder path as links, what it shows, then folders \u25b8 and files.', (p, k) => { file.face(p, k, null); FolderDrawing.draw(p, k, ['Home', 'Works'], { cursor: 'weave.art' }); }],
     ['Chosen', 'The file\u2019s name in the field.', (p, k) => file.face(p, k, 'weave.art')],
     ['Unavailable', 'Dim, field and button.', (p, k) => file.face(p, k, null, { disabled: true })],
-    ['Error', 'A file it can\u2019t open is said under it.', (p, k) => { file.face(p, k, 'photo.heic', { error: true }); p.status(tag.fail('Choose an Art or Text file')); }],
+    ['Error', 'A file it can\u2019t open is said under it.', (p, k) => { file.face(p, k, 'photo.heic', { error: true }); p.status(tag.error('Choose an Art or Text file')); }],
   ],
   tryit: 'Browse, open a folder, choose a file. The path goes back up.',
   live(p, k, s) {

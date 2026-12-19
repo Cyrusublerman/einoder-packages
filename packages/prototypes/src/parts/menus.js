@@ -67,7 +67,7 @@ export class MenuDrawing {
       const isOpen = open === name;
       const label = ` ${name} ${lexicon.disclosure(isOpen)} `;
       at[name] = x;
-      p.cell(x, p.y, textGrid.cells(label), 1, { cls: `opt ${isOpen && !cursor ? 'inv' : ''} ${isOpen && cursor ? 'bold' : ''}`, attrs: live ? pa('bar', name, `role="menuitem" aria-haspopup="menu" aria-expanded="${isOpen}" data-nav="bar"`) : '', html: esc(label) });
+      p.cell(x, p.y, textGrid.cells(label), 1, { cls: `opt ${isOpen && !cursor ? 'inv' : ''}`, attrs: live ? pa('bar', name, `role="menuitem" aria-haspopup="menu" aria-expanded="${isOpen}" data-nav="bar"`) : '', html: esc(label) });
       x += textGrid.cells(label);
     }
     p.y++;
@@ -95,7 +95,7 @@ const menubar = {
   states: [
     ['Closed', 'Names along the top, each with \u25b8. A cut under the bar.', (p) => MenuDrawing.draw(p)],
     ['Open', 'The open name is inverse with \u25be; its menu hangs under it in a frame. Keys at the right; dim is unavailable; \u2026 asks for more.', (p) => MenuDrawing.draw(p, { open: 'File' })],
-    ['Item focus', 'The row under the keys is inverse; the name it came from stays bold.', (p) => MenuDrawing.draw(p, { open: 'File', cursor: 'Save' })],
+    ['Item focus', 'The row under the keys is inverse; ▾ stays on the name it came from.', (p) => MenuDrawing.draw(p, { open: 'File', cursor: 'Save' })],
     ['Submenu open', '\u25be on the item; its menu sits beside, or under it indented where there is no room.', (p) => MenuDrawing.draw(p, { open: 'File', sub: true, cursor: 'PNG' })],
     ['Settings in a menu', '[x] for settings that can be on together, (*) for one of a set. They apply at once.', (p) => MenuDrawing.draw(p, { open: 'View' })],
   ],

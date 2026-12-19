@@ -323,7 +323,7 @@ const wizard = {
     p.line(STEPS.map((t, i) => (i === at ? `<span class="inv" aria-current="step">${esc(t)}</span>` : i < at ? esc(t) : `<span class="dim">${esc(t)}</span>`)).join(' &gt; '));
     p.rule();
     body();
-    if (error) p.status(tag.fail(error));
+    if (error) p.status(tag.error(error));
     p.rule();
     const last = at === STEPS.length - 1;
     k.buttons([[glyphs.get('previous') + ' Back', { disabled: at === 0 || last }, live ? pa('back') : ''], [last ? 'Close' : `Next ${glyphs.get('next')}`, {}, live ? pa('next') : ''], ['Cancel', { disabled: last }, live ? pa('cancel') : '']]);

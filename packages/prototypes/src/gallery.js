@@ -114,7 +114,7 @@ export class GalleryView {
     const fixed = 1 + meta.length + 1;
     const square = Math.round((cols * g.c) / item.aspect / g.l);
     const imgRows = Math.max(4, Math.min(rows - fixed, square));
-    sheet.cell(0, 0, cols, 1, { html: `<b>${esc(Sheet.text(item.label, cols))}</b>` });
+    sheet.cell(0, 0, cols, 1, { text: item.label });
     sheet.cell(0, 1, cols, imgRows, { cls: 'art', html: this.art(item, cols * g.c, imgRows * g.l, g), edges: { top: true, bottom: true } });
     meta.forEach(([k, v], i) => sheet.cell(0, 1 + imgRows + i, cols, 1, { text: `${textGrid.pad(k, 8)}${v}` }));
     const y = 1 + imgRows + meta.length;

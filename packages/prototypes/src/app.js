@@ -10,6 +10,7 @@ import { Sheet } from './sheet.js';
 import { Theme } from './theme.js';
 import { SiteFrame } from './frame.js';
 import { GridCheck } from './check.js';
+import { PanControl } from './tree.js';
 
 export class App {
   constructor(root, Views) {
@@ -41,6 +42,7 @@ export class App {
     });
     addEventListener('keydown', (e) => this.key(e));
     this.root.addEventListener('click', (e) => this.click(e));
+    this.pan = new PanControl(this.root);
     this.render();
     document.fonts?.ready.then(() => this.check());
   }

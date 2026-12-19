@@ -52,7 +52,9 @@ test('every state and live copy draws at phone and desktop widths, inside its wi
         assert.ok(p.s.parts.length > 0, `${part.id} / ${name} drew nothing at ${cols}`);
         const html = p.s.html();
         assert.ok(!html.includes('undefined') && !html.includes('NaN'), `${part.id} / ${name} at ${cols}`);
-        for (const m of html.matchAll(/left:([\d.]+)px;top:[\d.]+px;width:([\d.]+)px/g)) assert.ok(Number(m[1]) + Number(m[2]) <= cols * 8 + 0.01, `${part.id} / ${name} wider than ${cols}`);
+        // A pan box holds a wider surface that scrolls sideways; only the box itself must fit.
+        const outer = html.replace(/<div style="position:relative;width:[^"]*">[\s\S]*?<\/svg><\/div>/g, '');
+        for (const m of outer.matchAll(/left:([\d.]+)px;top:[\d.]+px;width:([\d.]+)px/g)) assert.ok(Number(m[1]) + Number(m[2]) <= cols * 8 + 0.01, `${part.id} / ${name} wider than ${cols}`);
       }
       if (part.live) {
         const p = pen(cols);
@@ -61,4 +63,14 @@ test('every state and live copy draws at phone and desktop widths, inside its wi
       }
     }
   }
+});
+
+test('a tree wider than its room keeps its gap and pans inside a box that fits', () => {
+  const part = PARTS.find((x) => x.id === 'tree');
+  const p = pen(30);
+  part.states[0][2](p, new Kit(p), new StubView(30));
+  const html = p.s.html();
+  assert.match(html, /class="b pan"/);
+  assert.match(html, /data-pancount/);
+  assert.doesNotMatch(html, /\[FAIL\] Tree/);
 });

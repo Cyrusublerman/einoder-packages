@@ -40,8 +40,8 @@ const SITEBOY = Object.freeze({
   // 'cells' (judgement call, 17 Dec): F is derived so the frame is a whole number of letters wide,
   // lines sit on the cuts and every box is whole cells by whole lines. 'px': SiteBoy geometry, unrounded.
   // fMin (judgement call, 19 Dec): rule I7, F ≥ 16 px on pointer and touch screens so a line is ≥ 24 px.
-  // Off (null) until the home tree has a narrow form: a three-level tree needs 43 letters, a phone at F 16 has 36.
-  grid: { mode: 'cells', module: 12, fMin: null },                              // 'half' = subheader title width (live site), or a number of F
+  // On (Ali, 19 Dec: the home tree need not fit; it scrolls freely). null where the device sets F.
+  grid: { mode: 'cells', module: 12, fMin: 16 },                              // 'half' = subheader title width (live site), or a number of F
 });
 
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);

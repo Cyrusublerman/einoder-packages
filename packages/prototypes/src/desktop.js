@@ -138,7 +138,7 @@ export class DesktopView {
       const n = first + i;
       const sz = f.body().length;
       const row = textGrid.pad(` ${f.name}`, nameW) + (this.showSize ? textGrid.pad(sz > 999 ? `${(sz / 1024).toFixed(1)}K` : `${sz}B`, sizeW - 1, 'right') + ' ' : '') + textGrid.pad(` ${f.date} `, dateW);
-      s.put(x, y + 1 + i, row, n === this.cursor && on ? 'inv' : (f.name === this.open ? 'bold' : ''));
+      s.put(x, y + 1 + i, row, n === this.cursor && on ? 'inv' : '');
       s.region(x, y + 1 + i, w, 1, `file:${n}`);
     });
   }

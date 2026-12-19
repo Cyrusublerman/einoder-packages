@@ -75,7 +75,13 @@ const message = {
   init: () => ({ open: null }),
   draw(p, kind, live = false) {
     const [title, words, btns] = MSG[kind];
-    DialogDrawing.draw(p, title, (q) => q.status(lexicon.status(kind, words)), btns.map(([b]) => [b, live ? pa('ok', b) : '', '']), { w: Math.min(p.cols - 2, 40) });
+    // The message wraps under its tag rather than being cut (a message box says one whole thing).
+    const say = (q) => {
+      const lines = textGrid.wrap(words, q.cols - 2 - 7);
+      q.status(lexicon.status(kind, lines[0]));
+      for (const ln of lines.slice(1)) q.text(ln, { indent: 7 });
+    };
+    DialogDrawing.draw(p, title, say, btns.map(([b]) => [b, live ? pa('ok', b) : '', '']), { w: Math.min(p.cols - 2, 40) });
   },
   states: Object.keys(MSG).map((kind) => [MSG[kind][0], kind === 'info' ? 'Tells one thing and waits for Close. Its tag says what kind.' : kind === 'warn' ? 'A caution may offer the fix beside Close.' : 'A failure says what failed and what is safe.', (p) => message.draw(p, kind)]),
   live(p, k, s) {
@@ -166,7 +172,7 @@ const save = {
     if (a === 'back') s.ask = false;
     if (a === 'cancel') s.said = tag.info('Not saved');
     if (a === 'save') {
-      if (!s.name.trim()) { s.said = tag.fail('Give it a name'); return; }
+      if (!s.name.trim()) { s.said = tag.error('Give it a name'); return; }
       const here = s.path[s.path.length - 1];
       if (['Works'].includes(here) && ['arcs', 'weave'].includes(s.name) && ext === '.art') { s.ask = true; return; }
       s.said = tag.ok(`Saved ${s.path.join('/')}/${s.name}${ext}`);
@@ -180,7 +186,7 @@ const about = {
   init: () => ({ open: true }),
   draw(p, live = false) {
     DialogDrawing.draw(p, 'About SiteBoy', (q) => {
-      q.cell(0, q.y++, q.cols, 1, { cls: 'bold', text: 'SiteBoy 0.4' });
+      q.cell(0, q.y++, q.cols, 1, { text: 'SiteBoy 0.4' });
       q.text('One sizing system on a grid of letter cells.');
       q.rule();
       for (const [a, b] of [['Built', '18 Dec 2026'], ['Font', 'Fira Mono'], ['Size', '58 KB']]) q.cell(0, q.y++, q.cols, 1, { text: Kit.split(a, b, q.cols).trim() });
@@ -217,7 +223,7 @@ const helpPage = {
     }
     p.rule();
     for (const [group, rows] of KEYS) {
-      p.cell(0, p.y++, p.cols, 1, { cls: 'bold', text: group });
+      p.cell(0, p.y++, p.cols, 1, { text: group });
       for (const [a, b] of rows) p.cell(0, p.y++, p.cols, 1, { text: Kit.split(a, b, p.cols).trim() });
     }
   },

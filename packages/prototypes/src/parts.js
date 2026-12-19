@@ -121,11 +121,11 @@ export class PartsView {
     p.cell(x, y, w, 1, { cls: 'lnk', attrs: `${attrs} role="link" tabindex="0"`, html: esc(textGrid.pad(text, w)) });
   }
 
-  heading(p, left, right) { p.cell(0, p.y++, p.cols, 1, { cls: 'bold', text: Kit.split(left, right, p.cols).trim() }); }
+  heading(p, left, right) { p.cell(0, p.y++, p.cols, 1, { text: Kit.split(left, right, p.cols).trim() }); }
 
   contents(p) {
     const missing = INDEX.filter((i) => i.at < 0);
-    this.head(p, ' <b>Contents</b>', `${PARTS.length} parts`);
+    this.head(p, ' Contents', `${PARTS.length} parts`);
     p.rule();
     p.status(missing.length
       ? lexicon.status('fail', `${missing.length} of ${INDEX.length} standard names have no page`)
@@ -187,11 +187,12 @@ export class PartsView {
 
   page(p, part) {
     const pos = `${this.at + 1} of ${PARTS.length}`;
-    this.head(p, ` <span class="lnk" data-pa="home" data-pv="" role="link" tabindex="0">Contents</span> / ${esc(part.title)}`, pos);
+    const room = p.cols - (textGrid.cells(pos) + 2) - textGrid.cells(' Contents / ') - 1;
+    this.head(p, ` <span class="lnk" data-pa="home" data-pv="" role="link" tabindex="0">Contents</span> / ${esc(lexicon.fit(part.title, room))}`, pos);
     const kit = new Kit(p);
     part.states.forEach(([name, caption, draw], i) => {
       p.rule();
-      p.cell(0, p.y++, p.cols, 1, { cls: 'bold', text: `${i + 1} ${name}` });
+      p.cell(0, p.y++, p.cols, 1, { text: `${i + 1} ${name}` });
       if (caption) p.text(caption);
       p.y++;
       draw(p, kit, this);
@@ -199,7 +200,7 @@ export class PartsView {
     });
     if (part.live) {
       p.rule();
-      p.cell(0, p.y++, p.cols, 1, { cls: 'bold', text: 'Try it' });
+      p.cell(0, p.y++, p.cols, 1, { text: 'Try it' });
       if (part.tryit) p.text(part.tryit);
       p.y++;
       part.live(p, kit, this.state, this);

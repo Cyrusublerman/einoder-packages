@@ -15,6 +15,8 @@ export const tag = {
   info: (t) => lexicon.status('info', t),
   warn: (t) => lexicon.status('warn', t),
   fail: (t) => lexicon.status('fail', t),
+  /** Input or an object that can't be used: red Error: (a job that failed is [FAIL]). */
+  error: (t) => `Error: ${t}`,
   busy: (t) => lexicon.status('busy', t),
 };
 

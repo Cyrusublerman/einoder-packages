@@ -74,7 +74,7 @@ export class NotesView {
     const sheet = new Sheet(g, { ox, oy, cols });
     let y = 0;
     const line = (text, opts = {}) => { sheet.cell(0, y, cols, 1, { text, ...opts }); y++; };
-    const bold = (text) => line('', { html: `<b>${esc(Sheet.text(text, cols))}</b>` });
+    const bold = (text) => line(text); // a heading is plain: position and the cut above set it apart (T10)
     const para = (text, indent = 0) => textGrid.wrap(text, cols - 2 - indent).forEach((ln) => line(' '.repeat(indent) + ln));
     const head = (text) => { y++; sheet.hline(y); bold(text); };
 

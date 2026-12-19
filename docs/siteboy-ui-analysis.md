@@ -123,3 +123,17 @@ Module coverage: `docs/siteboy-module-map.md` — 560 modules, 181 UI; 62 covere
 - Sort mark goes before a right-aligned heading (↓ Size) so it is never cut.
 - Box edges snap to device pixels, so touching boxes share one edge (removed hairline seams).
 - Text wrap keeps a button face like [ Undo ] whole.
+
+## Calls made 19 Dec (full system description; Ali: "The home tree doesn't have to fit. It should be freely scrollable. ... We need to ensure all rules are followed.")
+- Text floor on: on pointer and touch screens F is at least 16 px (`grid.fMin: 16`): columns are the largest multiple of 12 that keeps F ≥ 16, so one line is a 24 px target (rule I7, WCAG 2.5.8). Phones get 36 letters.
+- Home tree: keeps SiteBoy's 6-letter rail gap and never fails. Wider than its room, it sits in a pan box that scrolls sideways: mouse drag (4 px before a press counts as a drag, and a drag opens nothing), swipe, or scroll, as the older SiteBoy home did. A count above it says which letters are in view (`21-54 of 62`). The old edge-hover auto-pan is left out: hover changes nothing and nothing moves by itself.
+- Tabs wrap into two rows when a label would be cut; words in navigation are never cut.
+- Headings are plain: position and the cut above set them apart. Bold is left only for look here (search and palette matches, find matches, the look-here example).
+- Input errors read `Error:` in red; `[FAIL]` stays for jobs that failed.
+- A message box wraps its message under its tag; a part page title is cut with `~` before the page count; a status-line tip is cut with `~` before the right-hand text; a range readout is as wide as its text.
+- No `OK` buttons: message and about boxes say Close.
+- Empty fields: a run of underscores in ink; no prompt text in fields; the palette field is labelled Command.
+- Colours measured: visited links fuchsia on black (6.7:1), purple on white (9.4:1); warn on white `#787800` (4.7:1).
+- The caret does not blink (`caret-animation: manual` where the browser supports it); progress text has no ellipsis.
+- Double line is gone from the lexicon; focus on a box is its inverse title row.
+- Grid check: a surface and each box on it snap to device pixels, so an edge may sit half a device pixel off per surface it is drawn on and a size one device pixel; the content surface's origin is now snapped where the frame draws it. Checked by screenshots at 360×740@3, 412×915@2.625, 915×412@2 and 1280×800@1: all 74 pages at each size pass.

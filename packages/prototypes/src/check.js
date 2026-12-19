@@ -4,7 +4,14 @@
  * Results are shown in the footer and on the Notes page, so the claim is checked where it is seen.
  */
 export class GridCheck {
-  constructor(tolerance = 0.5) { this.tolerance = tolerance; }
+  /**
+   * Every surface (the frame, the page, a pan box) and every box on it snaps to device pixels, half a
+   * device pixel at most each time. So an edge may sit half a device pixel from its exact cell line for
+   * each surface it is drawn on, and a size may differ by one device pixel; anything more is off the grid.
+   */
+  constructor(dpr = globalThis.devicePixelRatio || 1) { this.dpr = dpr; this.size = 1 / dpr + 0.01; }
+
+  edge(depth) { return (0.5 * (depth + 1)) / this.dpr + 0.01; }
 
   /** Width of one letter of the page font, in cells. */
   font(g) {
@@ -19,22 +26,21 @@ export class GridCheck {
 
   run(frameEl, g) {
     const o = frameEl.getBoundingClientRect();
-    const off = (v, u) => Math.abs(v - Math.round(v / u) * u) > this.tolerance;
+    const off = (v, u, t) => Math.abs(v - Math.round(v / u) * u) > t;
     const findings = [];
     let checked = 0;
     for (const el of frameEl.querySelectorAll('.b')) {
       const r = el.getBoundingClientRect();
       if (!r.width && !r.height) continue;
-      // Boxes inside a scroller are measured from the scroller's content origin.
-      const sc = el.closest('.scroll');
-      let x = r.left - o.left; let y = r.top - o.top;
-      if (sc && sc !== el) { const s = sc.getBoundingClientRect(); x = r.left - s.left + sc.scrollLeft + (s.left - o.left); y = r.top - s.top + sc.scrollTop + (s.top - o.top); }
+      // Boxes inside scrollers (the page, a pan box) are measured as if nothing were scrolled.
+      let x = r.left - o.left; let y = r.top - o.top; let depth = 0;
+      for (let sc = el.parentElement?.closest('.scroll,.pan'); sc && frameEl.contains(sc); sc = sc.parentElement?.closest('.scroll,.pan')) { x += sc.scrollLeft; y += sc.scrollTop; depth++; }
       checked++;
       const bad = [];
-      if (off(x, g.c)) bad.push(`x ${(x / g.c).toFixed(2)}c`);
-      if (off(y, g.l)) bad.push(`y ${(y / g.l).toFixed(2)}l`);
-      if (off(r.width, g.c)) bad.push(`w ${(r.width / g.c).toFixed(2)}c`);
-      if (off(r.height, g.l)) bad.push(`h ${(r.height / g.l).toFixed(2)}l`);
+      if (off(x, g.c, this.edge(depth))) bad.push(`x ${(x / g.c).toFixed(2)}c`);
+      if (off(y, g.l, this.edge(depth))) bad.push(`y ${(y / g.l).toFixed(2)}l`);
+      if (off(r.width, g.c, this.size)) bad.push(`w ${(r.width / g.c).toFixed(2)}c`);
+      if (off(r.height, g.l, this.size)) bad.push(`h ${(r.height / g.l).toFixed(2)}l`);
       if (bad.length) findings.push({ el: el.dataset.id ?? el.className, bad: bad.join(' ') });
     }
     const font = this.font(g);

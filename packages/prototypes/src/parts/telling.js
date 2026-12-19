@@ -99,7 +99,7 @@ const ERRORS = {
 class ErrorDrawing {
   static draw(p, kind, { live = false } = {}) {
     const [title, what, todo, act] = ERRORS[kind];
-    p.cell(0, p.y++, p.cols, 1, { cls: 'bold', html: ` <span class="fail">[FAIL]</span> ${esc(title)}` });
+    p.cell(0, p.y++, p.cols, 1, { html: ` <span class="fail">[FAIL]</span> ${esc(title)}` });
     p.text(what);
     p.text(todo);
     p.buttons([[act, live ? pa('go', kind) : '']]);
@@ -118,7 +118,7 @@ const errors = {
   },
   act(s, a, v) {
     if (a === 'kind') { s.kind = v; s.said = null; }
-    if (a === 'go') s.said = v === 'missing' ? tag.info('Would open the index') : tag.busy('Trying again\u2026');
+    if (a === 'go') s.said = v === 'missing' ? tag.info('Would open the index') : tag.busy('Trying again');
   },
 };
 

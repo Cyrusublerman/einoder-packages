@@ -6,7 +6,7 @@ import { lexicon } from '@einoder/system/lexicon.js';
 import { textGrid } from '@einoder/system/textgrid.js';
 import { Sheet, esc } from './sheet.js';
 
-const TAGS = { '[ OK ]': 'ok', '[FAIL]': 'fail', '[WARN]': 'warn', '[INFO]': '', '[BUSY]': '' };
+const TAGS = { '[ OK ]': 'ok', '[FAIL]': 'fail', 'Error:': 'fail', '[WARN]': 'warn', '[INFO]': '', '[BUSY]': '' };
 
 export class Pen {
   /** controls: { row: ControlRow, state: ControlState } for control(key); x: left edge in cells. */

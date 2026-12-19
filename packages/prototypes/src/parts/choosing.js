@@ -32,7 +32,7 @@ const checks = {
     ['Mixed', '[-] stands for a group where some are chosen.', (p, k) => k.mark('All drawings', { mixed: true })],
     ['Focus', 'Inverse while the keys act on it; Space flips it.', (p, k) => k.mark('Show index', { chosen: true, focus: true })],
     ['Unavailable', 'Dim, in its place.', (p, k) => k.mark('Print colour', { disabled: true })],
-    ['Error', 'Said in words under the group.', (p, k) => { k.mark('Arcs'); k.mark('Weave'); p.status(tag.fail('Choose at least one drawing')); }],
+    ['Error', 'Said in words under the group.', (p, k) => { k.mark('Arcs'); k.mark('Weave'); p.status(tag.error('Choose at least one drawing')); }],
   ],
   tryit: 'The top line chooses all or none; [-] when some.',
   KIDS: ['Arcs', 'Weave', 'Flow', 'Index'],
@@ -40,7 +40,7 @@ const checks = {
     const n = checks.KIDS.filter((x) => s.on.has(x)).length;
     k.mark('All drawings', { chosen: n === checks.KIDS.length, mixed: n > 0 && n < checks.KIDS.length }, pa('check', '*', nav('checks')));
     for (const x of checks.KIDS) k.mark(x, { chosen: s.on.has(x) }, pa('check', x, nav('checks')), { indent: 4 });
-    if (!n) p.status(tag.fail('Choose at least one drawing'));
+    if (!n) p.status(tag.error('Choose at least one drawing'));
     else p.status(tag.ok(`${n} chosen`));
   },
   act(s, a, v) {
@@ -58,7 +58,7 @@ const choices = {
     ['Chosen', '(*): the one chosen. Choosing another clears it.', (p, k) => k.mark('Black', { chosen: true }, '', { one: true })],
     ['Focus', 'Inverse while the keys act on it.', (p, k) => k.mark('Black', { chosen: true, focus: true }, '', { one: true })],
     ['Unavailable', 'Dim, in its place.', (p, k) => k.mark('Colour', { disabled: true }, '', { one: true })],
-    ['Error', 'When none is chosen yet and one is needed.', (p, k) => { k.mark('Black', {}, '', { one: true }); k.mark('White', {}, '', { one: true }); p.status(tag.fail('Choose a ground')); }],
+    ['Error', 'When none is chosen yet and one is needed.', (p, k) => { k.mark('Black', {}, '', { one: true }); k.mark('White', {}, '', { one: true }); p.status(tag.error('Choose a ground')); }],
   ],
   tryit: 'In a column, and in a row beside its label.',
   live(p, k, s) {
@@ -109,7 +109,7 @@ const dropdown = {
     ['Open', '\u25be, and the options under it; (*) marks the choice.', (p) => SelectDrawing.draw(p, 'Drawing', 'Arcs', {}, { open: true, options: DRAWINGS.slice(0, 4) })],
     ['Focus', 'Inverse; Enter or Space opens it.', (p) => SelectDrawing.draw(p, 'Drawing', 'Arcs', { focus: true })],
     ['Unavailable', 'Dim with its label.', (p) => SelectDrawing.draw(p, 'Drawing', 'Arcs', { disabled: true })],
-    ['Error', 'Said under it.', (p) => { SelectDrawing.draw(p, 'Drawing', '', { error: true }); p.status(tag.fail('Choose a drawing')); }],
+    ['Error', 'Said under it.', (p) => { SelectDrawing.draw(p, 'Drawing', '', { error: true }); p.status(tag.error('Choose a drawing')); }],
   ],
   tryit: 'Press to open, press an option to choose it. Esc closes.',
   live(p) { p.control('dd-closed'); p.rule(); p.control('dd-open'); },
@@ -140,12 +140,12 @@ const combo = {
     ['Typed', 'A value of your own sits on top, over a cut.', (p, k) => combo.face(p, k, '13', {}, { open: true, own: '13' })],
     ['Focus', 'The field is inverse while you type.', (p, k) => combo.face(p, k, '12', { focus: true })],
     ['Unavailable', 'Dim, field and button together.', (p, k) => combo.face(p, k, '12', { disabled: true })],
-    ['Error', 'A value it can\u2019t take is said under it.', (p, k) => { combo.face(p, k, '0', { error: true }); p.status(tag.fail('Size must be 1 to 99')); }],
+    ['Error', 'A value it can\u2019t take is said under it.', (p, k) => { combo.face(p, k, '0', { error: true }); p.status(tag.error('Size must be 1 to 99')); }],
   ],
   live(p, k, s) {
     combo.face(p, k, s.v, {}, { open: s.open, own: s.own, live: true });
     const n = Number(s.v);
-    if (!(n >= 1 && n <= 99)) p.status(tag.fail('Size must be 1 to 99')); else p.status(tag.ok(`Size ${s.v}`));
+    if (!(n >= 1 && n <= 99)) p.status(tag.error('Size must be 1 to 99')); else p.status(tag.ok(`Size ${s.v}`));
   },
   input(s, name, v) { s.v = v.replace(/\D/g, '').slice(0, 2); s.own = combo.SIZES.includes(s.v) || !s.v ? s.own : s.v; },
   act(s, a, v) {
@@ -162,7 +162,7 @@ const listbox = {
     ['Focus', 'The row the keys are on is inverse.', (p, k) => k.list(DRAWINGS.slice(0, 3).map((d, i) => Kit.row(`${lexicon.mark(d === 'Weave', { one: true })} ${d}`, { focus: i === 0 })))],
     ['Unavailable row', 'Dim, in its place.', (p, k) => k.list(DRAWINGS.slice(0, 3).map((d, i) => Kit.row(`${lexicon.mark(d === 'Weave', { one: true })} ${d}`, { disabled: i === 2 })))],
     ['Longer than its box', 'Says how many rows are below.', (p, k) => k.list(DRAWINGS.slice(0, 3).map((d) => Kit.row(`${lexicon.mark(d === 'Weave', { one: true })} ${d}`)), { more: 3 })],
-    ['Error', 'Said under the box.', (p, k) => { k.list(DRAWINGS.slice(0, 2).map((d) => Kit.row(`${lexicon.mark(false, { one: true })} ${d}`))); p.status(tag.fail('Choose a drawing')); }],
+    ['Error', 'Said under the box.', (p, k) => { k.list(DRAWINGS.slice(0, 2).map((d) => Kit.row(`${lexicon.mark(false, { one: true })} ${d}`))); p.status(tag.error('Choose a drawing')); }],
   ],
   tryit: 'Up and Down move; Space, Enter or a press chooses.',
   live(p, k, s) {
@@ -188,13 +188,13 @@ const multi = {
     ['All', '[x] on top.', (p, k) => k.list(multi.rows(new Set(DRAWINGS)).slice(0, 3), { title: multi.head(new Set(DRAWINGS)) })],
     ['Focus', 'Inverse on the row the keys are on.', (p, k) => k.list(multi.rows(new Set(['Arcs']), false, { focus: 1 }).slice(0, 3))],
     ['Unavailable row', 'Dim, in its place.', (p, k) => k.list(multi.rows(new Set(['Arcs']), false, { off: 2 }).slice(0, 3))],
-    ['Error', 'Too many: said under the box.', (p, k) => { k.list(multi.rows(new Set(DRAWINGS.slice(0, 4))).slice(0, 4)); p.status(tag.fail('Choose 3 at most')); }],
+    ['Error', 'Too many: said under the box.', (p, k) => { k.list(multi.rows(new Set(DRAWINGS.slice(0, 4))).slice(0, 4)); p.status(tag.error('Choose 3 at most')); }],
   ],
   live(p, k, s) {
     const head = { html: esc(` ${multi.head(s.on)}`), cls: 'opt', attrs: pa('all', '', 'role="checkbox"') };
     k.list([head, ...multi.rows(s.on, true)]);
     p.s.hline(p.y - DRAWINGS.length, p.x + 1, p.x + p.cols - 1);
-    p.status(s.on.size > 3 ? tag.fail('Choose 3 at most') : tag.ok(`${s.on.size} chosen`));
+    p.status(s.on.size > 3 ? tag.error('Choose 3 at most') : tag.ok(`${s.on.size} chosen`));
   },
   act(s, a, v) {
     if (a === 'all') { if (s.on.size === DRAWINGS.length) s.on.clear(); else DRAWINGS.forEach((d) => s.on.add(d)); }
@@ -205,7 +205,7 @@ const multi = {
 /** A range track drawn by hand: inverse cells for the part between lo and hi, a hairline elsewhere. */
 export class TrackDrawing {
   static draw(p, label, lo, hi, st = {}, { min = 0, max = 100, live = '', readout = null } = {}) {
-    const k = new Kit(p); const lw = k.labelWidth(label); const rw = 9;
+    const k = new Kit(p); const lw = k.labelWidth(label); const rw = Math.max(9, textGrid.cells(readout ?? String(hi)) + 2);
     const tw = p.cols - lw - rw; const n = tw - 2;
     const a = Math.round(((lo - min) / (max - min)) * n); const b = Math.round(((hi - min) / (max - min)) * n);
     p.cell(0, p.y, lw, 1, { cls: st.disabled ? 'dim' : '', text: label });
@@ -316,7 +316,7 @@ const date = {
     ['Closed', 'The date as text you can type, and \u25b8 to see the month.', (p, k) => date.face(p, k, '2026-12-18', false)],
     ['Open', 'A month on the grid, weeks from Monday, with \u2190 \u2192 for other months. Days before today are dim.', (p, k) => { date.face(p, k, '2026-12-18', true); date.nav(p, k); MonthDrawing.draw(p, 2026, 11, { cursor: 18, from: 18 }); }],
     ['Focus', 'The day the keys are on is inverse; arrows move it, Enter chooses.', (p, k) => { date.face(p, k, '2026-12-18', true); date.nav(p, k); MonthDrawing.draw(p, 2026, 11, { cursor: 22, from: 18 }); }],
-    ['Error', 'A typed date it can\u2019t read is said under it.', (p, k) => { date.face(p, k, '2026-12-32', false, { error: true }); p.status(tag.fail('December has 31 days')); }],
+    ['Error', 'A typed date it can\u2019t read is said under it.', (p, k) => { date.face(p, k, '2026-12-32', false, { error: true }); p.status(tag.error('December has 31 days')); }],
   ],
   face(p, k, value, open, { error = false, live = false } = {}) {
     const bw = 5; const lw = k.labelWidth('Date');
@@ -342,11 +342,11 @@ const date = {
   },
   check(t) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
-    if (!m) return tag.fail('Write it as 2026-12-18');
+    if (!m) return tag.error('Write it as 2026-12-18');
     const [, y, mo, d] = m.map(Number);
-    if (mo < 1 || mo > 12) return tag.fail('A month is 01 to 12');
+    if (mo < 1 || mo > 12) return tag.error('A month is 01 to 12');
     const days = new Date(Date.UTC(y, mo, 0)).getUTCDate();
-    if (d < 1 || d > days) return tag.fail(`${MonthDrawing.NAMES[mo - 1]} has ${days} days`);
+    if (d < 1 || d > days) return tag.error(`${MonthDrawing.NAMES[mo - 1]} has ${days} days`);
     return null;
   },
   input(s, name, v) {
@@ -383,7 +383,7 @@ const time = {
     ['Hour focus', 'The part the keys change is inverse; Up and Down change it.', (p, k) => time.face(p, k, 14, 30, { seg: 'h' })],
     ['Minutes focus', '\u2190 \u2192 move between parts.', (p, k) => time.face(p, k, 14, 30, { seg: 'm' })],
     ['Unavailable', 'Dim.', (p, k) => time.face(p, k, 14, 30, { disabled: true })],
-    ['Error', 'A time out of range is said under it.', (p, k) => { time.face(p, k, 25, 30, { error: true }); p.status(tag.fail('An hour is 00 to 23')); }],
+    ['Error', 'A time out of range is said under it.', (p, k) => { time.face(p, k, 25, 30, { error: true }); p.status(tag.error('An hour is 00 to 23')); }],
   ],
   tryit: 'Press a part, then [ - ] [ + ], Up and Down, or type two digits.',
   live(p, k, s) {
@@ -407,7 +407,7 @@ const time = {
     if (/^\d$/.test(e.key)) {
       const cur = s.seg === 'h' ? s.h : s.m; const n = (cur % 10) * 10 + Number(e.key);
       const max = s.seg === 'h' ? 23 : 59;
-      if (n > max) s.said = tag.fail(s.seg === 'h' ? 'An hour is 00 to 23' : 'Minutes are 00 to 59'); else { s[s.seg] = n; s.said = tag.ok(`${String(s.h).padStart(2, '0')}:${String(s.m).padStart(2, '0')}`); }
+      if (n > max) s.said = tag.error(s.seg === 'h' ? 'An hour is 00 to 23' : 'Minutes are 00 to 59'); else { s[s.seg] = n; s.said = tag.ok(`${String(s.h).padStart(2, '0')}:${String(s.m).padStart(2, '0')}`); }
       return { focus: `[data-pa="seg"][data-pv="${s.seg}"]` };
     }
     return false;
@@ -435,7 +435,7 @@ const colour = {
     ['Default', 'Swatches on the grid, three cells each. (*) is the choice. A colour here is the content, so it may be any colour.', (p) => colour.grid(p, '#008080')],
     ['Focus', 'The swatch the keys are on turns inverse.', (p) => colour.grid(p, '#008080', { focus: '#ff0000' })],
     ['Unavailable', 'Every swatch dim.', (p) => colour.grid(p, null, { off: true })],
-    ['Error', 'A typed colour it can\u2019t read is said under it.', (p, k) => { k.field('Hex', '#00g', { error: true }); p.status(tag.fail('Write six hex digits, like #008080')); }],
+    ['Error', 'A typed colour it can\u2019t read is said under it.', (p, k) => { k.field('Hex', '#00g', { error: true }); p.status(tag.error('Write six hex digits, like #008080')); }],
   ],
   tryit: 'Press a swatch, or type a hex colour.',
   live(p, k, s) {
@@ -443,7 +443,7 @@ const colour = {
     k.gap();
     k.field('Hex', s.text ?? s.v, {}, { input: 'hex' });
     const bad = s.text != null && !/^#[0-9a-f]{6}$/i.test(s.text);
-    p.status(bad ? tag.fail('Write six hex digits, like #008080') : tag.ok(`Chosen: ${s.v}`));
+    p.status(bad ? tag.error('Write six hex digits, like #008080') : tag.ok(`Chosen: ${s.v}`));
   },
   input(s, name, v) { s.text = v; if (/^#[0-9a-f]{6}$/i.test(v)) s.v = v.toLowerCase(); },
   act(s, a, v) { if (a === 'pick') { s.v = v; s.text = null; } },

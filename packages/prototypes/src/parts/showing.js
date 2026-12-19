@@ -132,7 +132,7 @@ const grid = {
       });
       p.y++;
     });
-    if (err) p.status(tag.fail(err));
+    if (err) p.status(tag.error(err));
   },
   states: [
     ['Default', 'Each cell holds one value.', (p) => grid.draw(p, FILES.slice(0, 2))],
@@ -323,7 +323,7 @@ const statusbar = {
   line(p, left, right = 'Line 3, col 12') {
     p.rule();
     const rw = textGrid.cells(right) + 2;
-    p.cell(0, p.y, p.cols - rw, 1, { html: left });
+    p.cell(0, p.y, p.cols - rw, 1, left.includes('<') ? { html: left } : { text: left.trim() });
     p.cell(p.cols - rw, p.y, rw, 1, { text: right });
     p.y++;
   },
@@ -408,18 +408,18 @@ const help = {
   act(s, a) { if (a === 'help') s.open = !s.open; },
 };
 
-/** A group: a bold title, its parts under it indented, a cut above to set it apart. */
+/** A group: a plain title, its parts under it indented, a cut above to set it apart. */
 const group = {
   id: 'group', title: 'Group', group: 'Showing', aka: ['Group', 'Group box', 'Fieldset', 'Section'],
   init: () => ({ on: true, ground: 'black' }),
   draw(p, k, { on = true, ground = 'black', live = false, off = false } = {}) {
     p.rule();
-    p.cell(0, p.y++, p.cols, 1, { cls: `bold ${off ? 'dim' : ''}`, text: 'Paper' });
+    p.cell(0, p.y++, p.cols, 1, { cls: off ? 'dim' : '', text: 'Paper' });
     k.mark('Show the grid', { chosen: on, disabled: off }, live ? pa('on') : '', { indent: 2 });
     for (const g of ['black', 'white']) k.mark(`${g[0].toUpperCase()}${g.slice(1)} ground`, { chosen: ground === g, disabled: off }, live ? pa('ground', g) : '', { one: true, indent: 2 });
   },
   states: [
-    ['Default', 'Parts that belong together sit under one bold title, indented, a cut above. No box round them.', (p, k) => group.draw(p, k)],
+    ['Default', 'Parts that belong together sit under one title, indented, a cut above. No box round them.', (p, k) => group.draw(p, k)],
     ['Unavailable', 'A whole group off at once is dim, title and all.', (p, k) => group.draw(p, k, { off: true })],
   ],
   live(p, k, s) { group.draw(p, k, { ...s, live: true }); },

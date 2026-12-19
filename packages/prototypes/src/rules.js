@@ -87,7 +87,7 @@ export class RulesDrawing {
         last = r.domain;
         const n = rules.filter((x) => x.domain === r.domain).length;
         p.y++;
-        p.cell(0, p.y++, p.cols, 1, { cls: 'bold', text: `${r.domain[0].toUpperCase()}${r.domain.slice(1)}: ${n}` });
+        p.cell(0, p.y++, p.cols, 1, { text: `${r.domain[0].toUpperCase()}${r.domain.slice(1)}: ${n}` });
       }
       const lines = textGrid.wrap(r.text, room);
       lines.forEach((ln, i) => p.cell(0, p.y++, p.cols, 1, { html: esc(` ${textGrid.pad(i ? '' : r.id, iw)}${ln}`) }));
@@ -95,7 +95,7 @@ export class RulesDrawing {
       if (r.siteboy) for (const ln of textGrid.wrap(`${note}${r.siteboy}`, room)) p.cell(0, p.y++, p.cols, 1, { text: `${' '.repeat(iw)}${ln}` });
       if (r.call) {
         textGrid.wrap(`Changed 18 Dec: ${r.call}`, room).forEach((ln, i) => p.cell(0, p.y++, p.cols, 1, {
-          html: esc(` ${' '.repeat(iw)}`) + (i ? esc(ln) : `<b>${esc(ln.slice(0, 15))}</b>${esc(ln.slice(15))}`),
+          html: esc(` ${' '.repeat(iw)}`) + esc(ln),
         }));
       }
     }
