@@ -35,6 +35,9 @@ export class GalleryView {
     this.draw();
   }
 
+  /** The open work, or none for the list (PlaceKeeper keeps each one's place apart). */
+  placeId() { return this.open == null ? null : `work-${this.open}`; }
+
   draw() {
     const { g, cols, rows, ox, oy } = this.ctx;
     const sheet = new Sheet(g, { ox, oy, cols });

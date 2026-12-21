@@ -30,6 +30,9 @@ export class PartsView {
   }
 
   get part() { return this.at == null ? null : PARTS[this.at]; }
+
+  /** The open part or subject, or none for the contents (PlaceKeeper keeps each one's place apart). */
+  placeId() { return this.subject ? `subject-${this.subject}` : this.at == null ? null : `part-${this.at}`; }
   get state() { return this.ui[this.part.id]; }
   get cols() { return this.ctx.cols; }
 

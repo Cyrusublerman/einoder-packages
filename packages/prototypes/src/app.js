@@ -11,6 +11,7 @@ import { Theme } from './theme.js';
 import { SiteFrame } from './frame.js';
 import { GridCheck } from './check.js';
 import { PanControl } from './tree.js';
+import { PlaceKeeper } from './place.js';
 
 export class App {
   constructor(root, Views) {
@@ -24,6 +25,18 @@ export class App {
     this.checker = new GridCheck();
     this.lastCheck = null;
     this.modelFindings = [];
+    this.drawn = null; // route last drawn
+    this.place = new PlaceKeeper(root, () => this.placeOf(this.drawn), {
+      // A page tab that became the page list on a narrow screen lends its focus to the list's toggle.
+      standIn: (key) => (key.startsWith('data-go=') ? this.root.querySelector('[data-act="nav"]') : null),
+    });
+  }
+
+  /** A route plus its view's own sub-place, e.g. 'parts|12'; null before the first draw. */
+  placeOf(route) {
+    if (route == null) return null;
+    const sub = this.views[route].placeId?.();
+    return sub == null ? route : `${route}|${sub}`;
   }
 
   get route() {
@@ -48,6 +61,7 @@ export class App {
   }
 
   render() {
+    this.place.save();
     const vp = { w: document.documentElement.clientWidth, h: innerHeight };
     this.vw = vp.w;
     const dpr = Sheet.dpr();
@@ -80,6 +94,8 @@ export class App {
     this.contentEl = this.root.querySelector('#content');
     this.modelFindings = this.audit.run(boxes).findings;
     view.mount(this.contentEl, { g, cols: content.cols, rows: content.rows, ox: content.ox, oy: content.oy });
+    this.drawn = this.route;
+    this.place.restore();
     this.check();
   }
 
